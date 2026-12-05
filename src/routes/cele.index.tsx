@@ -12,12 +12,14 @@ export const Route = createFileRoute("/cele/")({
       { title: "Cele — Kierunek" },
       {
         name: "description",
-        content: "Wszystkie Twoje cele pogrupowane po horyzoncie: 3 miesiące, 6 miesięcy, rok, dwa lata.",
+        content:
+          "Wszystkie Twoje cele pogrupowane po horyzoncie: 3 miesiące, 6 miesięcy, rok, dwa lata.",
       },
       { property: "og:title", content: "Cele — Kierunek" },
       {
         property: "og:description",
-        content: "Wszystkie Twoje cele pogrupowane po horyzoncie: 3 miesiące, 6 miesięcy, rok, dwa lata.",
+        content:
+          "Wszystkie Twoje cele pogrupowane po horyzoncie: 3 miesiące, 6 miesięcy, rok, dwa lata.",
       },
     ],
   }),
