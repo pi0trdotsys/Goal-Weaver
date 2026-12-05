@@ -7,14 +7,7 @@ export function ProgressRing({ value, caption = "postęp" }: { value: number; ca
   return (
     <div className="relative size-16 shrink-0">
       <svg viewBox="0 0 80 80" className="size-16 -rotate-90" aria-hidden="true">
-        <circle
-          cx="40"
-          cy="40"
-          r={RADIUS}
-          fill="none"
-          stroke="var(--hairline)"
-          strokeWidth="4"
-        />
+        <circle cx="40" cy="40" r={RADIUS} fill="none" stroke="var(--hairline)" strokeWidth="4" />
         <circle
           cx="40"
           cy="40"
