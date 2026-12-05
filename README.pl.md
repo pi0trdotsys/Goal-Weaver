@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Kierunek — tracker celów długofalowych" width="100%">
+  <img src="docs/assets/banner.svg" alt="Kierunek - tracker celów długofalowych" width="100%">
 </p>
 
 # Kierunek (Goal-Weaver)
 
-**Kierunek — minimalist long-term goal tracker for Android · Kierunek — minimalistyczny tracker celów długofalowych na Androida**
+**Kierunek - minimalist long-term goal tracker for Android · Kierunek - minimalistyczny tracker celów długofalowych na Androida**
 
 [🇬🇧 English](README.md) · 🇵🇱 Polski
 
 [![License](https://img.shields.io/github/license/pi0trdotsys/Goal-Weaver)](LICENSE) [![CI](https://github.com/pi0trdotsys/Goal-Weaver/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Goal-Weaver/actions/workflows/ci.yml) <img src="https://img.shields.io/badge/android-7.0%2B-B07A41?style=flat-square&labelColor=23231E" alt="Android 7.0+"> <img src="https://img.shields.io/badge/capacitor-8-B07A41?style=flat-square&labelColor=23231E" alt="Capacitor 8"> <img src="https://img.shields.io/badge/tanstack-start-B07A41?style=flat-square&labelColor=23231E" alt="TanStack Start"> <img src="https://img.shields.io/badge/react-19-B07A41?style=flat-square&labelColor=23231E" alt="React 19"> <img src="https://img.shields.io/badge/ai-openai--compatible-B07A41?style=flat-square&labelColor=23231E" alt="API zgodne z OpenAI"> <img src="https://img.shields.io/badge/dane-tylko%20na%20telefonie-ECEAE1?style=flat-square&labelColor=23231E" alt="Dane tylko na telefonie">
 
 <p align="center">
-  <sub>RANO — DOKĄD ZMIERZASZ &nbsp;·&nbsp; WIECZOREM — CZY DZIEŃ CIĘ PRZYBLIŻYŁ</sub>
+  <sub>RANO - DOKĄD ZMIERZASZ &nbsp;·&nbsp; WIECZOREM - CZY DZIEŃ CIĘ PRZYBLIŻYŁ</sub>
 </p>
 
 ## Zrzuty ekranu
@@ -45,7 +45,7 @@
 - **Horyzonty**: cele na 3m · 6m · 1r · 2l, data docelowa, „po co”, kamienie milowe z terminami, postęp.
 - **Dziś**: główny cel, pozostałe dni, pierścień postępu, „Cel na dziś”, seria tygodnia.
 - **Refleksja**: odpowiedź (Tak / Częściowo / Nie), co zrobiłeś, co przeszkodziło → podsumowanie dnia i następny krok.
-- **AI Gateway**: każdy serwer zgodny z OpenAI (Ollama, LiteLLM, vLLM, llama.cpp) — z listą modeli i testem połączenia.
+- **AI Gateway**: każdy serwer zgodny z OpenAI (Ollama, LiteLLM, vLLM, llama.cpp) - z listą modeli i testem połączenia.
 - **Bez AI**: lokalne podsumowanie z reguł (tempo vs czas, seria, najbliższy kamień milowy).
 - **Powiadomienia**: dokładne godziny (`USE_EXACT_ALARM`), 14 dni do przodu, przywracane po restarcie.
 - **Widżet 4×1**: natywny `AppWidgetProvider`, sam liczy dni i rotuje teksty bez otwierania aplikacji.
@@ -75,13 +75,13 @@ Aktywny
 
 ## Licencja
 
-MIT — zob. [LICENSE](LICENSE)
+MIT - zob. [LICENSE](LICENSE)
 
 ---
 
 ## Idea
 
-Jeden główny cel na 3 miesiące, 6 miesięcy, rok albo dwa lata — i dwa krótkie momenty skupienia dziennie. **Rano** powiadomienie przypomina, dokąd zmierzasz. **Wieczorem** odpowiadasz, czy dzień Cię przybliżył, a model na Twoim serwerze pisze krótkie podsumowanie i **jeden konkretny krok na jutro**. Ten krok wraca rano w powiadomieniu, a motywacja ląduje na widżecie ekranu głównego.
+Jeden główny cel na 3 miesiące, 6 miesięcy, rok albo dwa lata - i dwa krótkie momenty skupienia dziennie. **Rano** powiadomienie przypomina, dokąd zmierzasz. **Wieczorem** odpowiadasz, czy dzień Cię przybliżył, a model na Twoim serwerze pisze krótkie podsumowanie i **jeden konkretny krok na jutro**. Ten krok wraca rano w powiadomieniu, a motywacja ląduje na widżecie ekranu głównego.
 
 Bez kont, bez chmury. Dane zostają na telefonie, a AI działa na Twoim sprzęcie.
 
@@ -137,7 +137,7 @@ Pełna mapa i przepływ danych: [docs/README.md](docs/README.md).
 
 <img src="docs/assets/icon.svg" width="56" align="right" alt="Ikona aplikacji">
 
-Ikona to pierścień z łukiem postępu na 75% i punktem celu — ten sam motyw co na ekranie „Dziś”. Ma wariant monochromatyczny pod ikony tematyczne Androida 13+.
+Ikona to pierścień z łukiem postępu na 75% i punktem celu - ten sam motyw co na ekranie „Dziś”. Ma wariant monochromatyczny pod ikony tematyczne Androida 13+.
 
 ---
 
