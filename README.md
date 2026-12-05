@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Kierunek — long-term goal tracker" width="100%">
+  <img src="docs/assets/banner.svg" alt="Kierunek - long-term goal tracker" width="100%">
 </p>
 
 # Kierunek (Goal-Weaver)
 
-**Kierunek — minimalist long-term goal tracker for Android · Kierunek — minimalistyczny tracker celów długofalowych na Androida**
+**Kierunek - minimalist long-term goal tracker for Android · Kierunek - minimalistyczny tracker celów długofalowych na Androida**
 
 🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
 [![License](https://img.shields.io/github/license/pi0trdotsys/Goal-Weaver)](LICENSE) [![CI](https://github.com/pi0trdotsys/Goal-Weaver/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Goal-Weaver/actions/workflows/ci.yml) <img src="https://img.shields.io/badge/android-7.0%2B-B07A41?style=flat-square&labelColor=23231E" alt="Android 7.0+"> <img src="https://img.shields.io/badge/capacitor-8-B07A41?style=flat-square&labelColor=23231E" alt="Capacitor 8"> <img src="https://img.shields.io/badge/tanstack-start-B07A41?style=flat-square&labelColor=23231E" alt="TanStack Start"> <img src="https://img.shields.io/badge/react-19-B07A41?style=flat-square&labelColor=23231E" alt="React 19"> <img src="https://img.shields.io/badge/ai-openai--compatible-B07A41?style=flat-square&labelColor=23231E" alt="OpenAI-compatible API"> <img src="https://img.shields.io/badge/data-phone%20only-ECEAE1?style=flat-square&labelColor=23231E" alt="Data stays on the phone">
 
 <p align="center">
-  <sub>MORNING — WHERE YOU ARE HEADING &nbsp;·&nbsp; EVENING — DID THE DAY BRING YOU CLOSER</sub>
+  <sub>MORNING - WHERE YOU ARE HEADING &nbsp;·&nbsp; EVENING - DID THE DAY BRING YOU CLOSER</sub>
 </p>
 
 ## Screenshots
@@ -75,13 +75,13 @@ Active
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT - see [LICENSE](LICENSE)
 
 ---
 
 ## Idea
 
-One main goal for 3 months, 6 months, a year or two years — and two short moments of focus a day. In the **morning** a notification reminds you where you are heading. In the **evening** you answer whether the day brought you closer, and a model on your own server writes a short summary and **one concrete step for tomorrow**. That step returns in the morning notification, and the motivation lands on the home-screen widget.
+One main goal for 3 months, 6 months, a year or two years - and two short moments of focus a day. In the **morning** a notification reminds you where you are heading. In the **evening** you answer whether the day brought you closer, and a model on your own server writes a short summary and **one concrete step for tomorrow**. That step returns in the morning notification, and the motivation lands on the home-screen widget.
 
 No accounts, no cloud. Data stays on the phone, and the AI runs on your own hardware.
 
@@ -137,7 +137,7 @@ Full map and data flow: [docs/README.md](docs/README.md).
 
 <img src="docs/assets/icon.svg" width="56" align="right" alt="App icon">
 
-The icon is a ring with a 75% progress arc and a goal dot — the same motif as on the "Today" screen. It has a monochrome variant for Android 13+ themed icons.
+The icon is a ring with a 75% progress arc and a goal dot - the same motif as on the "Today" screen. It has a monochrome variant for Android 13+ themed icons.
 
 ---
 
