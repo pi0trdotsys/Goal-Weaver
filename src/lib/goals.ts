@@ -1,3 +1,5 @@
+import { count, translate, type Language } from "@/lib/i18n/language";
+import type { MessageKey } from "@/lib/i18n/messages";
 import type { AiReflection, AppData, DayEntry, Goal, Horizon, Milestone } from "@/types/goals";
 import { HORIZON_ORDER } from "@/types/goals";
 
@@ -75,11 +77,10 @@ export function currentStreak(entries: DayEntry[], from: string = todayISO()): n
   return streak;
 }
 
-export const WEEKDAY_LABELS = ["Pn", "Wt", "Śr", "Czw", "Pt", "So", "Nd"];
-
 /** Ostatnie 7 dni (poniedziałek → niedziela bieżącego tygodnia) z odpowiedziami. */
 export function weekStrip(
   entries: DayEntry[],
+  lang: Language,
   from: string = todayISO(),
 ): Array<{ date: string; label: string; entry: DayEntry | undefined; isToday: boolean }> {
   const base = new Date(`${from}T00:00:00`);
@@ -87,7 +88,8 @@ export function weekStrip(
   const monday = new Date(base);
   monday.setDate(base.getDate() - weekday);
 
-  return WEEKDAY_LABELS.map((label, i) => {
+  return Array.from({ length: 7 }, (_, i) => {
+    const label = translate(lang, `weekday.${i}` as MessageKey);
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
     const date = todayISO(d);
@@ -95,37 +97,28 @@ export function weekStrip(
   });
 }
 
-const MONTHS_PL = [
-  "stycznia",
-  "lutego",
-  "marca",
-  "kwietnia",
-  "maja",
-  "czerwca",
-  "lipca",
-  "sierpnia",
-  "września",
-  "października",
-  "listopada",
-  "grudnia",
-];
+const DATE_LOCALE: Record<Language, string> = { pl: "pl-PL", en: "en-GB" };
 
-/** "14 marca 2026" */
-export function formatDatePL(iso: string): string {
-  const d = new Date(`${iso}T00:00:00`);
-  return `${d.getDate()} ${MONTHS_PL[d.getMonth()]} ${d.getFullYear()}`;
+/** "14 marca 2026" / "14 March 2026" */
+export function formatDate(iso: string, lang: Language): string {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(DATE_LOCALE[lang], {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
-/** "14 marca" */
-export function formatShortDatePL(iso: string): string {
-  const d = new Date(`${iso}T00:00:00`);
-  return `${d.getDate()} ${MONTHS_PL[d.getMonth()]}`;
+/** "14 marca" / "14 March" */
+export function formatShortDate(iso: string, lang: Language): string {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(DATE_LOCALE[lang], {
+    day: "numeric",
+    month: "long",
+  });
 }
 
-/** "47 dni" / "1 dzień" / "3 dni" */
-export function daysLabelPL(n: number): string {
-  if (n === 1) return "1 dzień";
-  return `${n} dni`;
+/** "47 dni" / "1 dzień" / "47 days" / "1 day" */
+export function daysLabel(n: number, lang: Language): string {
+  return count(lang, "common.days", n);
 }
 
 /** Przesuwa datę ISO o `days` dni (może być ujemne). */

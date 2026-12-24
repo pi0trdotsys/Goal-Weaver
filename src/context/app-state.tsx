@@ -10,6 +10,8 @@ import {
 
 import { mockData } from "@/data/mock";
 import { addDaysISO, newId, todayISO } from "@/lib/goals";
+import type { Language } from "@/lib/i18n/language";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import { syncNative } from "@/lib/native";
 import { emptyData, loadData, normalize, saveData } from "@/lib/storage";
 import type {
@@ -90,20 +92,22 @@ function buildMilestones(
 }
 
 /** Dane przykładowe przesunięte tak, żeby ostatni wpis był wczorajszy. */
-function demoData(ai: AiSettings): AppData {
-  const latest = mockData.entries.reduce((max, e) => (e.date > max ? e.date : max), "");
+function demoData(ai: AiSettings, lang: Language): AppData {
+  const demo = mockData(lang);
+  const latest = demo.entries.reduce((max, e) => (e.date > max ? e.date : max), "");
   const shift = Math.round(
     (Date.parse(`${addDaysISO(todayISO(), -1)}T12:00:00`) - Date.parse(`${latest}T12:00:00`)) /
       86_400_000,
   );
   return normalize({
-    ...mockData,
-    entries: mockData.entries.map((e) => ({ ...e, date: addDaysISO(e.date, shift) })),
-    settings: { ...mockData.settings, ai },
+    ...demo,
+    entries: demo.entries.map((e) => ({ ...e, date: addDaysISO(e.date, shift) })),
+    settings: { ...demo.settings, ai },
   });
 }
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
+  const { lang } = useLanguage();
   const [data, setData] = useState<AppData>(emptyData);
   const [ready, setReady] = useState(false);
   const syncTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -118,8 +122,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     saveData(data);
     clearTimeout(syncTimer.current);
-    syncTimer.current = setTimeout(() => void syncNative(data), 400);
-  }, [data, ready]);
+    syncTimer.current = setTimeout(() => void syncNative(data, lang), 400);
+  }, [data, ready, lang]);
 
   const value = useMemo<AppState>(() => {
     return {
@@ -216,11 +220,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
           settings: { ...prev.settings, ai: { ...prev.settings.ai, ...patch } },
         })),
 
-      loadDemoData: () => setData((prev) => demoData(prev.settings.ai)),
+      loadDemoData: () => setData((prev) => demoData(prev.settings.ai, lang)),
 
       resetData: () => setData(emptyData()),
     };
-  }, [data]);
+  }, [data, lang]);
 
   return (
     <AppStateContext.Provider value={value}>
@@ -231,6 +235,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
 export function useAppState(): AppState {
   const ctx = useContext(AppStateContext);
-  if (!ctx) throw new Error("useAppState musi być użyte wewnątrz AppStateProvider");
+  if (!ctx) throw new Error("useAppState must be used inside AppStateProvider");
   return ctx;
 }

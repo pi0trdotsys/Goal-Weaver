@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 /** Przycisk z potwierdzeniem w stylu szklanej karty — dla nieodwracalnych akcji. */
 export function ConfirmAction({
@@ -26,6 +27,7 @@ export function ConfirmAction({
   confirmLabel: string;
   onConfirm: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
@@ -37,7 +39,7 @@ export function ConfirmAction({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="gap-2">
-          <AlertDialogCancel className="rounded-xl">Anuluj</AlertDialogCancel>
+          <AlertDialogCancel className="rounded-xl">{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"

@@ -4,51 +4,36 @@ import { AppShell } from "@/components/AppShell";
 import { HorizonRow } from "@/components/HorizonRow";
 import { useAppState } from "@/context/app-state";
 import { goalsByHorizon } from "@/lib/goals";
-import { HORIZON_LABEL } from "@/types/goals";
+import { pageHead } from "@/lib/i18n/page-head";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 export const Route = createFileRoute("/cele/")({
-  head: () => ({
-    meta: [
-      { title: "Cele — Kierunek" },
-      {
-        name: "description",
-        content:
-          "Wszystkie Twoje cele pogrupowane po horyzoncie: 3 miesiące, 6 miesięcy, rok, dwa lata.",
-      },
-      { property: "og:title", content: "Cele — Kierunek" },
-      {
-        property: "og:description",
-        content:
-          "Wszystkie Twoje cele pogrupowane po horyzoncie: 3 miesiące, 6 miesięcy, rok, dwa lata.",
-      },
-    ],
-  }),
+  head: () => pageHead("goals"),
   component: GoalsPage,
 });
 
 function GoalsPage() {
+  const { t } = useLanguage();
   const { data } = useAppState();
   const groups = goalsByHorizon(data.goals);
 
   return (
-    <AppShell title="Cele" meta={`${data.goals.length} aktywne`}>
+    <AppShell title={t("goals.title")} meta={t("goals.active", { count: data.goals.length })}>
       <Link
         to="/cele/nowy"
         className="press glass-card rise flex items-center justify-between rounded-2xl px-4 py-3.5 text-sm font-medium"
       >
-        Dodaj nowy cel
+        {t("goals.add")}
         <span className="text-primary">+</span>
       </Link>
 
       {groups.length === 0 ? (
-        <p className="rise mt-6 px-1 text-sm text-foreground/55">
-          Nie masz jeszcze celów. Zacznij od jednego zdania o tym, dokąd zmierzasz.
-        </p>
+        <p className="rise mt-6 px-1 text-sm text-foreground/55">{t("goals.empty")}</p>
       ) : (
         groups.map((group) => (
           <section key={group.horizon} className="rise mt-3">
             <h2 className="mb-3 px-1 text-[11px] font-semibold uppercase tracking-[0.25em] text-foreground/40">
-              {HORIZON_LABEL[group.horizon]}
+              {t(`horizon.${group.horizon}`)}
             </h2>
             <div className="space-y-2">
               {group.goals.map((goal) => (

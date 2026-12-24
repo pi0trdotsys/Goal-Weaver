@@ -7,6 +7,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -25,6 +27,9 @@ import java.util.TimeZone;
  * src/lib/motivation.ts → widgetPayload). Pozostałe dni i tekst dnia są liczone
  * tutaj, więc widżet zmienia się codziennie także bez otwierania aplikacji.
  * Reguła wyboru tekstu = lineForDay() w src/lib/motivation.ts.
+ *
+ * Język też przychodzi z aplikacji, razem ze zdaniami, więc cały widżet mówi jednym
+ * językiem. Dane zapisane przed dodaniem angielskiego nie mają go i są po polsku.
  */
 public class GoalWidgetProvider extends AppWidgetProvider {
 
@@ -92,27 +97,41 @@ public class GoalWidgetProvider extends AppWidgetProvider {
         }
 
         String today = todayIso();
+        Resources words = words(context, payload);
         boolean hasGoal = payload.optBoolean("hasGoal", false);
 
         if (!hasGoal) {
             views.setTextViewText(R.id.widget_label, context.getString(R.string.widget_label_default));
-            views.setTextViewText(R.id.widget_line, lineForDay(payload, today, context.getString(R.string.widget_empty)));
+            views.setTextViewText(R.id.widget_line, lineForDay(payload, words, today, words.getString(R.string.widget_empty)));
             views.setViewVisibility(R.id.widget_progress_box, View.GONE);
             return views;
         }
 
         String title = payload.optString("goalTitle", "");
         long left = daysBetween(today, payload.optString("targetDate", today));
-        String label = (left + " " + (left == 1 ? "dzień" : "dni") + " · " + title).toUpperCase(new Locale("pl", "PL"));
+        String label = (days(words, left) + " · " + title).toUpperCase(words.getConfiguration().locale);
 
         views.setTextViewText(R.id.widget_label, label);
-        views.setTextViewText(R.id.widget_line, lineForDay(payload, today, title));
+        views.setTextViewText(R.id.widget_line, lineForDay(payload, words, today, title));
         views.setTextViewText(R.id.widget_progress, payload.optInt("progress", 0) + "%");
+        views.setTextViewText(R.id.widget_progress_caption, words.getString(R.string.widget_progress_caption));
         views.setViewVisibility(R.id.widget_progress_box, View.VISIBLE);
         return views;
     }
 
-    private static String lineForDay(JSONObject payload, String today, String fallback) {
+    /** Teksty z res/values* w języku danych, a zanim aplikacja cokolwiek zapisze, w języku telefonu. */
+    private static Resources words(Context context, JSONObject payload) {
+        if (payload.length() == 0) return context.getResources();
+        Configuration config = new Configuration(context.getResources().getConfiguration());
+        config.setLocale(new Locale(payload.optString("language", "pl")));
+        return context.createConfigurationContext(config).getResources();
+    }
+
+    private static String days(Resources words, long left) {
+        return words.getQuantityString(R.plurals.days, (int) left, (int) left);
+    }
+
+    private static String lineForDay(JSONObject payload, Resources words, String today, String fallback) {
         String pinned = payload.optString("pinned", "");
         String pinnedUntil = payload.optString("pinnedUntil", "");
         if (!pinned.isEmpty() && today.compareTo(pinnedUntil) <= 0) return pinned;
@@ -123,7 +142,7 @@ public class GoalWidgetProvider extends AppWidgetProvider {
         String line = lines.optString(index, fallback);
         // {days} = pozostałe dni liczone dziś — jak DAYS_TOKEN w src/lib/motivation.ts.
         long left = daysBetween(today, payload.optString("targetDate", today));
-        return line.replace("{days}", left + " " + (left == 1 ? "dzień" : "dni"));
+        return line.replace("{days}", days(words, left));
     }
 
     private static String todayIso() {

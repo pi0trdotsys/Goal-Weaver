@@ -7,6 +7,7 @@ import {
   widgetPayload,
   type WidgetPayload,
 } from "@/lib/motivation";
+import { translate, type Language } from "@/lib/i18n/language";
 import type { AppData } from "@/types/goals";
 
 /**
@@ -45,13 +46,14 @@ function at(date: string, time: string): Date {
   return d;
 }
 
-export async function ensureChannel(): Promise<void> {
+/** Ponowne wywołanie zmienia nazwę istniejącego kanału, więc działa też po zmianie języka. */
+export async function ensureChannel(lang: Language): Promise<void> {
   if (!isNative()) return;
   const { LocalNotifications } = await loadNotifications();
   await LocalNotifications.createChannel({
     id: CHANNEL_ID,
-    name: "Przypomnienia o celu",
-    description: "Poranny „Cel na dziś” i „Wieczorna refleksja”",
+    name: translate(lang, "notice.channel"),
+    description: translate(lang, "notice.channelText"),
     importance: 4,
     visibility: 1,
     lights: true,
@@ -59,7 +61,7 @@ export async function ensureChannel(): Promise<void> {
   });
 }
 
-async function scheduleReminders(data: AppData): Promise<void> {
+async function scheduleReminders(data: AppData, lang: Language): Promise<void> {
   const { LocalNotifications } = await loadNotifications();
 
   const pending = await LocalNotifications.getPending();
@@ -81,7 +83,7 @@ async function scheduleReminders(data: AppData): Promise<void> {
   for (let i = 0; i < DAYS_AHEAD; i++) {
     const date = addDaysISO(today, i);
 
-    const morning = morningMessage(data, date);
+    const morning = morningMessage(data, date, lang);
     const morningAt = at(date, data.settings.morningTime);
     if (morning && morningAt.getTime() > now) {
       notifications.push({
@@ -99,7 +101,7 @@ async function scheduleReminders(data: AppData): Promise<void> {
       });
     }
 
-    const evening = eveningMessage(data);
+    const evening = eveningMessage(data, lang);
     const eveningAt = at(date, data.settings.eveningTime);
     const alreadyReflected = date === reflectionDay && entryForDate(data.entries, date);
     if (evening && eveningAt.getTime() > now && !alreadyReflected) {
@@ -122,16 +124,16 @@ async function scheduleReminders(data: AppData): Promise<void> {
   if (notifications.length) await LocalNotifications.schedule({ notifications });
 }
 
-/** Wywoływane po każdej zmianie danych i przy powrocie aplikacji na pierwszy plan. */
-export async function syncNative(data: AppData): Promise<void> {
+/** Wywoływane po każdej zmianie danych i języka oraz przy powrocie aplikacji na pierwszy plan. */
+export async function syncNative(data: AppData, lang: Language): Promise<void> {
   if (!isNative()) return;
   try {
-    await GoalWidget.update(widgetPayload(data));
+    await GoalWidget.update(widgetPayload(data, lang));
   } catch (error) {
     console.error("Widżet: aktualizacja nieudana", error);
   }
   try {
-    await scheduleReminders(data);
+    await scheduleReminders(data, lang);
   } catch (error) {
     console.error("Powiadomienia: planowanie nieudane", error);
   }
@@ -169,12 +171,12 @@ export async function openExactAlarmSettings(): Promise<void> {
 }
 
 /** Testowe powiadomienie za 5 sekund, z treścią jutrzejszego „Celu na dziś”. */
-export async function sendTestNotification(data: AppData): Promise<void> {
+export async function sendTestNotification(data: AppData, lang: Language): Promise<void> {
   if (!isNative()) return;
   const { LocalNotifications } = await loadNotifications();
-  const message = morningMessage(data, addDaysISO(todayISO(), 1)) ?? {
+  const message = morningMessage(data, addDaysISO(todayISO(), 1), lang) ?? {
     title: "Kierunek",
-    body: "Powiadomienia działają.",
+    body: translate(lang, "notice.test"),
   };
   await LocalNotifications.schedule({
     notifications: [

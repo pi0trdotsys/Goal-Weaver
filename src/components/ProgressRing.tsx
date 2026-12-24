@@ -1,7 +1,10 @@
+import { useLanguage } from "@/lib/i18n/useLanguage";
+
 const RADIUS = 34;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-export function ProgressRing({ value, caption = "postęp" }: { value: number; caption?: string }) {
+export function ProgressRing({ value }: { value: number }) {
+  const { t } = useLanguage();
   const offset = CIRCUMFERENCE * (1 - Math.min(100, Math.max(0, value)) / 100);
 
   return (
@@ -25,7 +28,9 @@ export function ProgressRing({ value, caption = "postęp" }: { value: number; ca
         <span className="text-base font-semibold leading-none tabular-nums text-foreground">
           {Math.round(value)}%
         </span>
-        <span className="text-[9px] uppercase tracking-[0.15em] text-foreground/40">{caption}</span>
+        <span className="text-[9px] uppercase tracking-[0.15em] text-foreground/40">
+          {t("common.progress")}
+        </span>
       </span>
     </div>
   );

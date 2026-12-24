@@ -1,8 +1,10 @@
 import type { DayEntry } from "@/types/goals";
 import { weekStrip } from "@/lib/goals";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 export function StreakDots({ entries }: { entries: DayEntry[] }) {
-  const week = weekStrip(entries);
+  const { lang } = useLanguage();
+  const week = weekStrip(entries, lang);
 
   return (
     <div className="mt-4 flex items-end justify-between">

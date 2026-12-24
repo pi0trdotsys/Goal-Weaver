@@ -1,5 +1,5 @@
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import type { DayAnswer } from "@/types/goals";
-import { ANSWER_LABEL } from "@/types/goals";
 
 const ANSWERS: DayAnswer[] = ["yes", "partly", "no"];
 
@@ -10,6 +10,7 @@ export function CheckinButtons({
   value: DayAnswer | null;
   onChange: (answer: DayAnswer) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="mt-3 grid grid-cols-3 gap-2">
       {ANSWERS.map((answer) => {
@@ -27,7 +28,7 @@ export function CheckinButtons({
                 : "bg-glass font-medium text-foreground",
             ].join(" ")}
           >
-            {ANSWER_LABEL[answer]}
+            {t(`answer.${answer}`)}
           </button>
         );
       })}

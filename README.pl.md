@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" width="100%" alt="Kierunek, tracker celów długofalowych">
+<img src="docs/assets/banner.pl.svg" width="100%" alt="Kierunek, tracker celów długofalowych">
 
 # Kierunek
 
@@ -22,10 +22,10 @@ Kierunek trzyma przed Twoimi oczami jeden główny cel na 3 miesiące, 6 miesię
 
 | Dziś | Refleksja | Horyzonty | Cel |
 | --- | --- | --- | --- |
-| <img src="docs/assets/screens/01-dzis.png" width="180" alt="Dziś: główny cel, 47 dni do końca i 74% postępu"> | <img src="docs/assets/screens/03-refleksja.png" width="180" alt="Wieczorna refleksja: podsumowanie dnia i następny krok"> | <img src="docs/assets/screens/04-cele.png" width="180" alt="Cele pogrupowane według horyzontu"> | <img src="docs/assets/screens/05-cel.png" width="180" alt="Jeden cel z postępem i kamieniami milowymi"> |
+| <img src="docs/screenshots/pl/today.png" width="180" alt="Dziś: główny cel, 47 dni do końca i 74% postępu"> | <img src="docs/screenshots/pl/reflection.png" width="180" alt="Wieczorna refleksja: podsumowanie dnia i następny krok"> | <img src="docs/screenshots/pl/goals.png" width="180" alt="Cele pogrupowane według horyzontu"> | <img src="docs/screenshots/pl/goal.png" width="180" alt="Jeden cel z postępem i kamieniami milowymi"> |
 
 <p align="center">
-  <img src="docs/assets/widget.png" width="560" alt="Widżet 4×1 na ekranie głównym: dni do końca, motywujące zdanie i postęp"><br>
+  <img src="docs/screenshots/pl/widget.png" width="560" alt="Widżet 4×1 na ekranie głównym: dni do końca, motywujące zdanie i postęp"><br>
   <sub>Widżet 4×1. Jego tekst zmienia się codziennie.</sub>
 </p>
 
@@ -35,7 +35,7 @@ Kierunek trzyma przed Twoimi oczami jeden główny cel na 3 miesiące, 6 miesię
 
 | Po refleksji | Historia | Ustawienia |
 | --- | --- | --- |
-| <img src="docs/assets/screens/02-dzis-wieczor.png" width="180" alt="Dziś po wieczornej refleksji"> | <img src="docs/assets/screens/06-historia.png" width="180" alt="Historia codziennych odpowiedzi"> | <img src="docs/assets/screens/07-ustawienia.png" width="180" alt="Ustawienia: przypomnienia i podgląd widżetu"> |
+| <img src="docs/screenshots/pl/today-evening.png" width="180" alt="Dziś po wieczornej refleksji"> | <img src="docs/screenshots/pl/history.png" width="180" alt="Historia codziennych odpowiedzi"> | <img src="docs/screenshots/pl/settings.png" width="180" alt="Ustawienia: przypomnienia i podgląd widżetu"> |
 
 </details>
 
@@ -50,6 +50,7 @@ Zrzuty pokazują przykładowe dane.
 - **Działa też bez AI**: telefon sam pisze podsumowanie na podstawie tempa, serii i najbliższego kamienia milowego.
 - **Przypomnienia o dokładnych godzinach**: zaplanowane na 14 dni do przodu i przywracane po restarcie telefonu.
 - **Widżet 4×1 na ekran główny**: liczy dni i zmienia tekst bez otwierania aplikacji.
+- **Po polsku i po angielsku**: aplikacja, powiadomienia i widżet mówią językiem telefonu albo tym, który wybierzesz w Ustawieniach.
 - **Aktualizacje z wnętrza aplikacji**: aplikacja znajduje nową wersję, wypisuje wszystkie zmiany i instaluje ją po Twoim potwierdzeniu.
 
 ## Jak zacząć
@@ -132,6 +133,7 @@ Cele i wpisy są w pamięci aplikacji na telefonie (localStorage) i w kopii zapa
  │  ├─ motivation.ts   teksty widżetu i powiadomień
  │  ├─ ai.ts           klient AI Gateway, prompt, parser
  │  ├─ reflection-local.ts   podsumowanie bez modelu
+ │  ├─ i18n/           teksty po polsku i angielsku, wybór języka
  │  ├─ native.ts       powiadomienia i most do widżetu
  │  ├─ app-update.ts   stan aktualizacji
  │  └─ storage.ts      zapis i migracja danych

@@ -9,28 +9,23 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useAppState } from "@/context/app-state";
 import {
-  daysLabelPL,
+  daysLabel,
   daysLeft,
-  formatDatePL,
-  formatShortDatePL,
+  formatDate,
+  formatShortDate,
   goalById,
   sortedEntries,
 } from "@/lib/goals";
-import { ANSWER_LABEL, HORIZON_LABEL } from "@/types/goals";
+import { pageHead } from "@/lib/i18n/page-head";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 export const Route = createFileRoute("/cele/$id")({
-  head: () => ({
-    meta: [
-      { title: "Szczegóły celu — Kierunek" },
-      { name: "description", content: "Postęp, kamienie milowe i historia wybranego celu." },
-      { property: "og:title", content: "Szczegóły celu — Kierunek" },
-      { property: "og:description", content: "Postęp, kamienie milowe i historia wybranego celu." },
-    ],
-  }),
+  head: () => pageHead("goal"),
   component: GoalDetailsPage,
 });
 
 function GoalDetailsPage() {
+  const { lang, t } = useLanguage();
   const { id } = Route.useParams();
   const { data, toggleMilestone, updateGoalProgress, deleteGoal } = useAppState();
   const navigate = useNavigate();
@@ -38,11 +33,11 @@ function GoalDetailsPage() {
 
   if (!goal) {
     return (
-      <AppShell title="Cel">
+      <AppShell title={t("goal.title")}>
         <GlassCard>
-          <h1 className="font-display text-2xl">Nie znaleziono tego celu.</h1>
+          <h1 className="font-display text-2xl">{t("goal.notFound")}</h1>
           <Button asChild className="mt-5 rounded-xl">
-            <Link to="/cele">Wróć do listy</Link>
+            <Link to="/cele">{t("goal.backToList")}</Link>
           </Button>
         </GlassCard>
       </AppShell>
@@ -52,14 +47,17 @@ function GoalDetailsPage() {
   const entries = sortedEntries(data.entries.filter((entry) => entry.goalId === goal.id));
 
   return (
-    <AppShell title={HORIZON_LABEL[goal.horizon]} meta={goal.isPrimary ? "główny" : undefined}>
+    <AppShell
+      title={t(`horizon.${goal.horizon}`)}
+      meta={goal.isPrimary ? t("goal.main") : undefined}
+    >
       <div className="flex items-center justify-between px-1">
-        <Button asChild variant="ghost" size="icon" aria-label="Wróć do celów">
+        <Button asChild variant="ghost" size="icon" aria-label={t("goal.back")}>
           <Link to="/cele">
             <ArrowLeft />
           </Link>
         </Button>
-        <Button asChild variant="ghost" size="icon" aria-label="Edytuj cel">
+        <Button asChild variant="ghost" size="icon" aria-label={t("goal.edit")}>
           <Link to="/cele/nowy" search={{ edit: goal.id }}>
             <Pencil />
           </Link>
@@ -69,7 +67,7 @@ function GoalDetailsPage() {
       <GlassCard className="rounded-[28px] p-6">
         <div className="flex items-start justify-between gap-5">
           <div className="min-w-0">
-            <CardLabel>Twój kierunek</CardLabel>
+            <CardLabel>{t("goal.direction")}</CardLabel>
             <h1 className="font-display mt-3 text-4xl leading-tight">{goal.title}</h1>
           </div>
           <ProgressRing value={goal.progress} />
@@ -77,14 +75,14 @@ function GoalDetailsPage() {
         <p className="mt-5 text-sm leading-relaxed text-foreground/60">{goal.why}</p>
         <div className="mt-5 flex items-center gap-2 border-t border-hairline pt-4 text-xs text-foreground/55">
           <Calendar className="size-4 text-primary" />
-          <span>{formatDatePL(goal.targetDate)}</span>
-          <span className="ml-auto">{daysLabelPL(daysLeft(goal.targetDate))}</span>
+          <span>{formatDate(goal.targetDate, lang)}</span>
+          <span className="ml-auto">{daysLabel(daysLeft(goal.targetDate), lang)}</span>
         </div>
       </GlassCard>
 
       <GlassCard>
         <div className="flex items-center justify-between">
-          <CardLabel>Postęp</CardLabel>
+          <CardLabel>{t("goal.progress")}</CardLabel>
           <span className="text-sm tabular-nums text-primary">{goal.progress}%</span>
         </div>
         <Slider
@@ -92,18 +90,16 @@ function GoalDetailsPage() {
           value={[goal.progress]}
           max={100}
           step={1}
-          aria-label="Postęp celu"
+          aria-label={t("goal.progressLabel")}
           onValueChange={(value) => updateGoalProgress(goal.id, value[0] ?? 0)}
         />
       </GlassCard>
 
       <GlassCard>
-        <CardLabel>Kamienie milowe</CardLabel>
+        <CardLabel>{t("goal.milestones")}</CardLabel>
         <div className="mt-4 space-y-2">
           {goal.milestones.length === 0 ? (
-            <p className="text-sm text-foreground/50">
-              Dodaj kamienie milowe w edycji celu — pomagają AI planować następne kroki.
-            </p>
+            <p className="text-sm text-foreground/50">{t("goal.noMilestones")}</p>
           ) : null}
           {goal.milestones.map((milestone) => (
             <Button
@@ -125,7 +121,7 @@ function GoalDetailsPage() {
               </span>
               {milestone.dueDate ? (
                 <span className="shrink-0 text-[11px] tabular-nums text-foreground/40">
-                  {formatShortDatePL(milestone.dueDate)}
+                  {formatShortDate(milestone.dueDate, lang)}
                 </span>
               ) : null}
             </Button>
@@ -134,16 +130,18 @@ function GoalDetailsPage() {
       </GlassCard>
 
       <GlassCard>
-        <CardLabel>Ostatnie wpisy</CardLabel>
+        <CardLabel>{t("goal.entries")}</CardLabel>
         <div className="mt-4 divide-y divide-hairline">
           {entries.length ? (
             entries.slice(0, 4).map((entry) => (
               <div key={entry.id} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex justify-between text-xs">
-                  <span className="text-foreground/45">{formatDatePL(entry.date)}</span>
-                  <span className="text-primary">{ANSWER_LABEL[entry.answer]}</span>
+                  <span className="text-foreground/45">{formatDate(entry.date, lang)}</span>
+                  <span className="text-primary">{t(`answer.${entry.answer}`)}</span>
                 </div>
-                <p className="mt-1 text-sm text-foreground/70">{entry.note || "Bez notatki"}</p>
+                <p className="mt-1 text-sm text-foreground/70">
+                  {entry.note || t("common.noNote")}
+                </p>
                 {entry.reflection ? (
                   <p className="mt-2 flex gap-1.5 text-xs leading-relaxed text-foreground/50">
                     <Sparkles className="mt-0.5 size-3 shrink-0 text-primary" />
@@ -153,9 +151,7 @@ function GoalDetailsPage() {
               </div>
             ))
           ) : (
-            <p className="text-sm text-foreground/50">
-              Pierwszy wpis pojawi się po wieczornym podsumowaniu.
-            </p>
+            <p className="text-sm text-foreground/50">{t("goal.noEntries")}</p>
           )}
         </div>
       </GlassCard>
@@ -164,12 +160,12 @@ function GoalDetailsPage() {
         trigger={
           <Button type="button" variant="ghost" className="w-full rounded-xl text-foreground/45">
             <Trash2 />
-            Usuń cel
+            {t("goal.delete")}
           </Button>
         }
-        title="Usunąć ten cel?"
-        description="Cel i jego kamienie milowe znikną. Wpisy dnia zostaną w historii."
-        confirmLabel="Usuń cel"
+        title={t("goal.deleteTitle")}
+        description={t("goal.deleteText")}
+        confirmLabel={t("goal.delete")}
         onConfirm={() => {
           deleteGoal(goal.id);
           void navigate({ to: "/cele" });
