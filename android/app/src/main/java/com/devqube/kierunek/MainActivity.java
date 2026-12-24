@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         // Lokalny plugin musi być zarejestrowany przed startem mostu.
         registerPlugin(GoalWidgetPlugin.class);
         registerPlugin(AppUpdatePlugin.class);
+        AppSplash.show(this);
         super.onCreate(savedInstanceState);
     }
 }

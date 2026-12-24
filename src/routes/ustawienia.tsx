@@ -3,6 +3,7 @@ import { AlarmClock, Bell, Check, LayoutPanelTop, Moon, Server, Sun } from "luci
 import { useCallback, useEffect, useState } from "react";
 
 import { AppUpdateCard } from "@/components/app-update";
+import { StudioBadge } from "@/components/StudioBadge";
 import { AppShell } from "@/components/AppShell";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { CardLabel, GlassCard } from "@/components/GlassCard";
@@ -416,6 +417,7 @@ function SettingsPage() {
       </GlassCard>
 
       <AppUpdateCard polish />
+      <StudioBadge />
     </AppShell>
   );
 }
