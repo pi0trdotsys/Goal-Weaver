@@ -4,12 +4,14 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { AppUpdateDialog } from "@/components/app-update";
 import { NativeBridge } from "@/components/NativeBridge";
 import { AppStateProvider } from "@/context/app-state";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -117,11 +119,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const home = useRouterState({ select: (s) => s.location.pathname === "/" });
 
   return (
     <QueryClientProvider client={queryClient}>
       <AppStateProvider>
         <NativeBridge />
+        {/* Tylko na ekranie głównym: na innych może być niezapisany tekst. */}
+        {home && <AppUpdateDialog polish />}
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </AppStateProvider>

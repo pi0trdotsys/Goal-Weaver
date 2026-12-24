@@ -2,6 +2,7 @@ package com.devqube.kierunek;
 
 import android.os.Bundle;
 
+import com.devqube.kierunek.update.AppUpdatePlugin;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -10,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Lokalny plugin musi być zarejestrowany przed startem mostu.
         registerPlugin(GoalWidgetPlugin.class);
+        registerPlugin(AppUpdatePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

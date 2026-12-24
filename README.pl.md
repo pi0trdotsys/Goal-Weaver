@@ -49,7 +49,8 @@
 - **Bez AI**: lokalne podsumowanie z reguł (tempo vs czas, seria, najbliższy kamień milowy).
 - **Powiadomienia**: dokładne godziny (`USE_EXACT_ALARM`), 14 dni do przodu, przywracane po restarcie.
 - **Widżet 4×1**: natywny `AppWidgetProvider`, sam liczy dni i rotuje teksty bez otwierania aplikacji.
-- **Prywatność**: localStorage w WebView + kopia zapasowa Androida; do modelu trafia tylko kontekst celu.
+- **Aktualizacje**: aplikacja znajduje nową wersję w wydaniach tego repozytorium na GitHubie, wypisuje wszystkie zmiany i instaluje ją po Twoim potwierdzeniu.
+- **Prywatność**: localStorage w WebView + kopia zapasowa Androida; do modelu trafia tylko kontekst celu. Poza tym aplikacja pobiera czcionki z Google Fonts i nowe wersje z GitHuba.
 
 ## Stos technologiczny
 

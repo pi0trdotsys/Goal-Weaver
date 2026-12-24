@@ -80,6 +80,15 @@ Kolory natywne (`res/values/colors.xml`) = tokeny z `src/styles.css`. Aplikacja 
 edge-to-edge (`SystemBars.insetsHandling: "css"`, `viewport-fit=cover`); odstępy od
 pasków systemowych biorą się z `env(safe-area-inset-*)` w `AppShell` i `BottomNav`.
 
+## Aktualizacje
+
+- `AppUpdater.java` (pakiet `update`) przy otwarciu aplikacji, najwyżej co 6 godzin, czyta wydania z GitHuba.
+  Nową wersję proponuje na ekranie „Dziś”; karta w Ustawieniach pozwala sprawdzić ją ręcznie i pokazuje historię zmian.
+- Plik musi pochodzić z wydań tego repozytorium, zgadzać się z sumą SHA-256 z GitHuba, mieć wyższy `versionCode`
+  i ten sam podpis. Inaczej aplikacja niczego nie instaluje i podaje powód.
+- Opis zmian pochodzi z `CHANGELOG.md`. Wydanie: podnieś `versionCode` i `versionName`, dopisz sekcję wersji, scal
+  i uruchom workflow **Release**.
+
 ## Sieć
 
 - `CapacitorHttp` przechwytuje `fetch` → żądania idą natywnie (brak CORS).
