@@ -9,6 +9,7 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - Nowy ekran startowy: nić postępu owija się wokół celu. Na dole jest logo NullPointer Studio (Android 12 i nowsze).
 - Znak studia na końcu Ustawień.
 - Zaktualizowane biblioteki, w tym poprawki bezpieczeństwa.
+- Aplikacja raz na dobę sama sprawdza w tle, czy jest nowa wersja, i wysyła powiadomienie z listą zmian i przyciskiem „Zaktualizuj”. Przełącznik jest w sekcji „Aktualizacje”.
 
 ## 1.0.0 (2026-09-25)
 

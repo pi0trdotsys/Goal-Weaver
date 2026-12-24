@@ -125,8 +125,8 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AppStateProvider>
         <NativeBridge />
-        {/* Tylko na ekranie głównym: na innych może być niezapisany tekst. */}
-        {home && <AppUpdateDialog polish />}
+        {/* Sama z siebie tylko na ekranie głównym: na innych może być niezapisany tekst. */}
+        <AppUpdateDialog polish quiet={!home} />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </AppStateProvider>
