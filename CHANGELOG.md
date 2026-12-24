@@ -12,6 +12,16 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - Zaktualizowane biblioteki, w tym poprawki bezpieczeństwa.
 - Aplikacja raz na dobę sama sprawdza w tle, czy jest nowa wersja, i wysyła powiadomienie z listą zmian i przyciskiem „Zaktualizuj”. Przełącznik jest w sekcji „Aktualizacje”.
 
+### English
+
+- The app is in Polish and English: screens, notifications, widget and summaries. It follows the language of the phone, and you can change it in Settings. Your goals and entries stay as they were.
+- Updates from inside the app: Kierunek finds a new version, lists all the changes and installs it once you confirm. Your goals and entries stay.
+- “Updates” section at the end of Settings: the installed version, a check on demand and the history of changes.
+- New start screen: a thread of progress winds around the goal. The NullPointer Studio logo is at the bottom (Android 12 and newer).
+- The studio mark is at the end of Settings.
+- Updated libraries, including security fixes.
+- Once a day the app checks in the background for a new version and sends a notification with the list of changes and an “Update” button. The switch is in the “Updates” section.
+
 ## 1.0.0 (2026-09-25)
 
 - Cele na 3 miesiące, 6 miesięcy, rok i 2 lata: data docelowa, „po co”, kamienie milowe z terminami i postęp.
