@@ -6,6 +6,8 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 
 - Aktualizacje z wnętrza aplikacji: Kierunek znajduje nową wersję, wypisuje wszystkie zmiany i instaluje ją po Twoim potwierdzeniu. Twoje cele i wpisy zostają.
 - Sekcja „Aktualizacje” na końcu Ustawień: zainstalowana wersja, sprawdzanie na żądanie i historia zmian.
+- Nowy ekran startowy: nić postępu owija się wokół celu. Na dole jest logo NullPointer Studio (Android 12 i nowsze).
+- Znak studia na końcu Ustawień.
 - Zaktualizowane biblioteki, w tym poprawki bezpieczeństwa.
 
 ## 1.0.0 (2026-09-25)
