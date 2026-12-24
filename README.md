@@ -1,106 +1,95 @@
-<p align="center">
-  <img src="docs/assets/banner.svg" alt="Kierunek - long-term goal tracker" width="100%">
-</p>
+<div align="center">
 
-# Kierunek (Goal-Weaver)
+<img src="docs/assets/banner.svg" width="100%" alt="Kierunek, a tracker of long-term goals">
 
-**Kierunek - minimalist long-term goal tracker for Android · Kierunek - minimalistyczny tracker celów długofalowych na Androida**
+# Kierunek
+
+**Long-term goals in two short moments a day: where you are heading in the morning, what brought you closer in the evening.**
 
 🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
-[![License](https://img.shields.io/github/license/pi0trdotsys/Goal-Weaver)](LICENSE) [![CI](https://github.com/pi0trdotsys/Goal-Weaver/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Goal-Weaver/actions/workflows/ci.yml) <img src="https://img.shields.io/badge/android-7.0%2B-B07A41?style=flat-square&labelColor=23231E" alt="Android 7.0+"> <img src="https://img.shields.io/badge/capacitor-8-B07A41?style=flat-square&labelColor=23231E" alt="Capacitor 8"> <img src="https://img.shields.io/badge/tanstack-start-B07A41?style=flat-square&labelColor=23231E" alt="TanStack Start"> <img src="https://img.shields.io/badge/react-19-B07A41?style=flat-square&labelColor=23231E" alt="React 19"> <img src="https://img.shields.io/badge/ai-openai--compatible-B07A41?style=flat-square&labelColor=23231E" alt="OpenAI-compatible API"> <img src="https://img.shields.io/badge/data-phone%20only-ECEAE1?style=flat-square&labelColor=23231E" alt="Data stays on the phone">
+[![CI](https://github.com/pi0trdotsys/Goal-Weaver/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Goal-Weaver/actions/workflows/ci.yml)
+![Android 7+](https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white)
+[![License](https://img.shields.io/github/license/pi0trdotsys/Goal-Weaver)](LICENSE)
 
-<p align="center">
-  <sub>MORNING - WHERE YOU ARE HEADING &nbsp;·&nbsp; EVENING - DID THE DAY BRING YOU CLOSER</sub>
-</p>
+[Documentation](docs/README.md) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/pi0trdotsys/Goal-Weaver/issues)
+
+</div>
+
+Kierunek ("direction" in Polish) keeps one main goal in front of you for 3 months, 6 months, a year or two years. In the morning a notification reminds you where you are heading. In the evening you answer whether the day brought you closer, and get a short summary with one concrete step for tomorrow. There is no account and no cloud: your data stays on the phone, and the optional AI runs on your own server. The interface is in Polish.
 
 ## Screenshots
 
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/assets/screens/01-dzis.png" width="200" alt="Today screen"><br><sub>TODAY</sub></td>
-    <td align="center"><img src="docs/assets/screens/03-refleksja.png" width="200" alt="Evening reflection with an AI summary"><br><sub>REFLECTION</sub></td>
-    <td align="center"><img src="docs/assets/screens/04-cele.png" width="200" alt="Goals grouped by horizon"><br><sub>HORIZONS</sub></td>
-    <td align="center"><img src="docs/assets/screens/05-cel.png" width="200" alt="Goal details"><br><sub>GOAL</sub></td>
-  </tr>
-</table>
+| Today | Reflection | Horizons | Goal |
+| --- | --- | --- | --- |
+| <img src="docs/assets/screens/01-dzis.png" width="180" alt="Today: the main goal, 47 days left and 74% progress"> | <img src="docs/assets/screens/03-refleksja.png" width="180" alt="Evening reflection: a summary of the day and the next step"> | <img src="docs/assets/screens/04-cele.png" width="180" alt="Goals grouped by horizon"> | <img src="docs/assets/screens/05-cel.png" width="180" alt="One goal with its progress and milestones"> |
 
 <p align="center">
-  <img src="docs/assets/widget.png" width="560" alt="4×1 home-screen widget"><br>
-  <sub>4×1 WIDGET · THE TEXT CHANGES DAILY</sub>
+  <img src="docs/assets/widget.png" width="560" alt="4×1 home-screen widget: days left, a motivating sentence and progress"><br>
+  <sub>The 4×1 widget. Its text changes every day.</sub>
 </p>
 
-<table align="center">
-  <tr>
-    <td align="center"><img src="docs/assets/screens/02-dzis-wieczor.png" width="200" alt="Today screen after reflection"><br><sub>AFTER REFLECTION</sub></td>
-    <td align="center"><img src="docs/assets/screens/06-historia.png" width="200" alt="History"><br><sub>HISTORY</sub></td>
-    <td align="center"><img src="docs/assets/screens/07-ustawienia.png" width="200" alt="Settings: widget and AI Gateway"><br><sub>SETTINGS</sub></td>
-  </tr>
-</table>
+<details>
+<summary><b>More screens</b></summary>
+<br>
 
-<p align="center"><sub>The screenshots show the sample data available in the app.</sub></p>
+| After reflection | History | Settings |
+| --- | --- | --- |
+| <img src="docs/assets/screens/02-dzis-wieczor.png" width="180" alt="Today after the evening reflection"> | <img src="docs/assets/screens/06-historia.png" width="180" alt="History of daily answers"> | <img src="docs/assets/screens/07-ustawienia.png" width="180" alt="Settings: reminders and the widget preview"> |
+
+</details>
+
+The pictures show sample data.
 
 ## Features
 
-- **Horizons**: goals for 3 months, 6 months, 1 year and 2 years, with a target date, a "why", milestones with deadlines, and progress.
-- **Today**: main goal, remaining days, progress ring, "Goal for today", weekly streak.
-- **Reflection**: answer (Yes / Partly / No), what you did, what got in the way → a day summary and the next step.
-- **AI Gateway**: any OpenAI-compatible server (Ollama, LiteLLM, vLLM, llama.cpp), with a model list and a connection test.
-- **Without AI**: a local rule-based summary (pace vs. time, streak, nearest milestone).
-- **Notifications**: exact times (`USE_EXACT_ALARM`), 14 days ahead, restored after a reboot.
-- **4×1 widget**: native `AppWidgetProvider` that counts days and rotates texts without opening the app.
-- **Updates**: the app finds a new version in this repository's releases on GitHub, lists everything that changed and installs it once you confirm.
-- **Privacy**: localStorage in the WebView plus Android backup; only the goal context is sent to the model. Besides that the app downloads its fonts from Google Fonts and new versions from GitHub.
-
-## Tech stack
-
-- React 19, TanStack Start / Router, Tailwind CSS 4, TypeScript, Vite, Zod
-- Capacitor 8 with a native Android shell (Android 7.0+)
-- Optional OpenAI-compatible AI Gateway
-- Design: ink `#23231E`, amber `#B07A41`, paper `#ECEAE1`; Fraunces for headings, Figtree for body text
+- **Four horizons**: goals for 3 months, 6 months, 1 year and 2 years, each with a target date, a "why", milestones with deadlines and progress.
+- **Today at a glance**: the main goal, days left, a progress ring, the goal for today and your streak of the week.
+- **Evening reflection**: answer Yes, Partly or No, add what you did and what got in the way, and get a summary of the day with the next step.
+- **Your own AI, if you want it**: any OpenAI-compatible server (Ollama, LiteLLM, vLLM, llama.cpp), with a list of models and a connection test.
+- **Works without AI too**: the phone writes the summary itself, from your pace, your streak and the nearest milestone.
+- **Reminders at exact times**: planned 14 days ahead and restored after the phone restarts.
+- **4×1 home-screen widget**: counts the days and changes its text without opening the app.
+- **Updates from inside the app**: it finds a new version, lists everything that changed and installs it once you confirm.
 
 ## Getting started
 
-```sh
-bun install                # or npm i
-npm run dev                # web  → http://localhost:5173
-npm run android:install    # APK  → phone connected over USB
-npm run mock:gateway       # mock AI Gateway for testing
+### Install
+
+When a ready `.apk` file appears on the [release page](https://github.com/pi0trdotsys/Goal-Weaver/releases), download it on a phone with Android 7.0 or newer, open it and allow installation from this source. Until then, build the app from source as described below.
+
+### Update
+
+The app takes new versions from this repository's [releases](https://github.com/pi0trdotsys/Goal-Weaver/releases). It looks for them when you open it, at most every 6 hours, and offers a new one on the Today screen. Before installing, it checks that the file is exactly the one published here, is newer and is signed with the same key. Your goals and entries stay. You can also check by hand and read the history of changes under **Aktualizacje** at the end of Settings.
+
+### Build from source
+
+```bash
+bun install                # or: npm install
+npm run dev                # in a browser; the address appears in the terminal
+npm run android:install    # on a phone connected over USB
+npm run mock:gateway       # a stand-in for the AI server, for testing
 ```
 
-Android: Node 20+, JDK 21, Android SDK 36. Details, including installation on Xiaomi/POCO (HyperOS), are in [docs/android.md](docs/android.md).
-
-## Project status
-
-Active
-
-## License
-
-MIT - see [LICENSE](LICENSE)
-
----
-
-## Idea
-
-One main goal for 3 months, 6 months, a year or two years - and two short moments of focus a day. In the **morning** a notification reminds you where you are heading. In the **evening** you answer whether the day brought you closer, and a model on your own server writes a short summary and **one concrete step for tomorrow**. That step returns in the morning notification, and the motivation lands on the home-screen widget.
-
-No accounts, no cloud. Data stays on the phone, and the AI runs on your own hardware.
+Android needs Node 20 or newer, JDK 21 and Android SDK 36. Xiaomi and POCO phones with HyperOS block installation over USB at first; [docs/android.md](docs/android.md) shows how to allow it.
 
 ## Rhythm of the day
 
 ```text
  07:00  ○  GOAL FOR TODAY ───────── the step planned yesterday evening
           ·
-          ·   4×1 widget ──────── remaining days · motivation · progress
+          ·   4×1 widget ──────── days left · motivation · progress
           ·
  21:00  ●  EVENING REFLECTION ──── Yes / Partly / No + two lines
           │
           ├─▶ AI Gateway  (model on your own server, over Tailscale)
-          └─▶ local summary when there is no model or it does not respond
+          └─▶ local summary when there is no model or it does not answer
                  ├─ summary    ──▶ History
                  ├─ nextStep   ──▶ tomorrow 07:00
                  └─ motivation ──▶ widget
 ```
+
+The step for tomorrow comes back in the morning notification, and the motivation goes to the widget on the home screen. You can change both hours in Settings.
 
 ## AI Gateway
 
@@ -111,9 +100,29 @@ Settings → AI Gateway
   key      optional · Authorization: Bearer …
 ```
 
-The model returns `{ summary, nextStep, motivation }`. The parser tolerates `<think>` blocks and markdown around the JSON. Contract, prompt and model suggestions: [docs/ai-gateway.md](docs/ai-gateway.md).
+The model returns `{ summary, nextStep, motivation }`. The app copes with `<think>` blocks and markdown around the JSON. The contract, the prompt and suggested models are in [docs/ai-gateway.md](docs/ai-gateway.md).
 
-## System
+## Design
+
+<img src="docs/assets/icon.svg" width="56" align="right" alt="App icon: a ring with a progress arc and a dot">
+
+Ink `#23231E`, amber `#B07A41` and paper `#ECEAE1`, frosted glass cards, **Fraunces** in headings and **Figtree** in body text. The icon is a ring with a 75% progress arc and a dot for the goal, the same motif as on the Today screen. It has a monochrome variant for themed icons on Android 13 and newer.
+
+## Privacy
+
+Goals and entries are kept in the app's storage on the phone (localStorage) and in Android's own backup. The app goes online only for:
+
+- **your AI server**, if you turn it on: it gets the context of the goal and nothing else,
+- **Google Fonts**, for its typefaces,
+- **GitHub**, for the public list of releases and a new version.
+
+## Tech stack
+
+- React 19, TanStack Start and Router, Tailwind CSS 4, TypeScript, Vite, Zod
+- Capacitor 8 with a native Android part in Java (notifications, widget, updates)
+- Optionally any server with an OpenAI-compatible API
+
+## Development
 
 ```text
  src/
@@ -121,25 +130,25 @@ The model returns `{ summary, nextStep, motivation }`. The parser tolerates `<th
  ├─ lib/
  │  ├─ goals.ts        dates, days, streak, milestones
  │  ├─ motivation.ts   widget and notification texts
- │  ├─ ai.ts           AI Gateway client + prompt + parser
+ │  ├─ ai.ts           AI Gateway client, prompt, parser
  │  ├─ reflection-local.ts   summary without a model
- │  ├─ native.ts       notifications + widget bridge
- │  └─ storage.ts      data saving and migration
+ │  ├─ native.ts       notifications and the bridge to the widget
+ │  ├─ app-update.ts   state of updates
+ │  └─ storage.ts      saving and migrating data
  └─ context/app-state.tsx
  android/app/src/main/java/com/devqube/kierunek/
- └─ GoalWidgetProvider · GoalWidgetPlugin · MainActivity
+ ├─ GoalWidgetProvider · GoalWidgetPlugin · MainActivity
+ └─ update/            finding, checking and installing new versions
 ```
 
-Full map and data flow: [docs/README.md](docs/README.md).
+A full map of files and the flow of data are in [docs/README.md](docs/README.md), notifications, the widget and releases in [docs/android.md](docs/android.md) (both in Polish). Reminders use `USE_EXACT_ALARM`, the widget is a native `AppWidgetProvider`.
 
-## Design
+The project was started in [Lovable](https://lovable.dev/projects/857fc7ac-6761-4621-a374-16050711f34d) and is developed locally. Changes pushed to `main` are synchronised with the Lovable editor.
 
-`#23231E` ink &nbsp;·&nbsp; `#B07A41` amber &nbsp;·&nbsp; `#ECEAE1` paper &nbsp;·&nbsp; **Fraunces** in headings &nbsp;·&nbsp; **Figtree** in body text &nbsp;·&nbsp; frosted glass cards
+## Project status
 
-<img src="docs/assets/icon.svg" width="56" align="right" alt="App icon">
+Active.
 
-The icon is a ring with a 75% progress arc and a goal dot - the same motif as on the "Today" screen. It has a monochrome variant for Android 13+ themed icons.
+## License
 
----
-
-<sub>Built in [Lovable](https://lovable.dev/projects/857fc7ac-6761-4621-a374-16050711f34d) and developed locally. Changes pushed to `main` sync with the Lovable editor.</sub>
+MIT, see [LICENSE](LICENSE).
