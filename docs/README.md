@@ -59,6 +59,7 @@ Wymagania dla Androida: Node 20+, JDK 21, Android SDK (platform 36, build-tools 
 | `src/lib/motivation.ts`                           | Teksty widżetu i powiadomień (reguła rotacji = `GoalWidgetProvider.java`)   |
 | `src/lib/ai.ts`                                   | Klient AI Gateway: prompt, wywołanie, parsowanie odpowiedzi                 |
 | `src/lib/native.ts`                               | Powiadomienia i most do widżetu (no-op w przeglądarce)                      |
+| `src/lib/i18n/`                                   | Teksty po polsku i angielsku (`messages.ts`), wybór języka (`language.ts`)  |
 | `src/lib/storage.ts`                              | Odczyt/zapis i migracja danych                                              |
 | `src/context/app-state.tsx`                       | Stan i operacje aplikacji                                                   |
 | `src/components/NativeBridge.tsx`                 | Kliknięcia w powiadomienia, przycisk Wstecz, powrót do aplikacji            |
@@ -67,6 +68,18 @@ Wymagania dla Androida: Node 20+, JDK 21, Android SDK (platform 36, build-tools 
 | `android/app/src/main/res/`                       | Ikona, widżet (`layout/widget_goal.xml`), motyw, kolory                     |
 | `scripts/build-mobile.mjs`                        | Build SPA → `cap sync` → instalacja                                         |
 | `scripts/mock-gateway.mjs`                        | Atrapa AI Gateway zgodna z OpenAI                                           |
+
+## Języki
+
+- Wszystkie teksty strony są w `src/lib/i18n/messages.ts`: `pl` wyznacza klucze, `en` musi mieć te same.
+  Komponenty biorą je z `useLanguage()`, czyste funkcje dostają język jako argument. Teksty rysowane
+  przez Androida (opis widżetu, dni, podpis postępu) są w `res/values` (angielski) i `res/values-pl`.
+- Domyślnie jak w systemie: polski dla polskiego, angielski dla każdego innego. Wybór z Ustawień jest
+  w localStorage (`goal-weaver:language`), poza danymi aplikacji.
+- Zmiana języka od razu wywołuje `syncNative()`: powiadomienia planują się od nowa, a widżet dostaje
+  zdania razem z polem `language`, w którym sam dopisuje liczbę dni.
+- Cele, wpisy i zapisane podsumowania nie są tłumaczone. Nowe podsumowanie powstaje w bieżącym języku.
+- `bun run test` pilnuje, że oba słowniki mają te same klucze i parametry, a w kodzie nie ma tekstu poza nimi.
 
 ## Ekrany
 
@@ -80,7 +93,7 @@ Wymagania dla Androida: Node 20+, JDK 21, Android SDK (platform 36, build-tools 
   — horyzont, data, „po co”, kamienie milowe z terminami, postęp, usuwanie.
 - **Historia** (`/historia`) — wszystkie dni z notatkami i rozwijanym podsumowaniem AI.
 - **Ustawienia** (`/ustawienia`) — godziny, uprawnienia, testowe powiadomienie, podgląd
-  widżetu, główny cel, AI Gateway (`#ai`), dane przykładowe, czyszczenie.
+  widżetu, główny cel, AI Gateway (`#ai`), język, dane przykładowe, czyszczenie.
 
 ## Dalsze dokumenty
 

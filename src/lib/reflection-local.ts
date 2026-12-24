@@ -1,5 +1,6 @@
 import type { ReflectionContext } from "@/lib/ai";
 import { currentStreak, daysLeft, nextMilestone, timeElapsedPercent } from "@/lib/goals";
+import { count, translate } from "@/lib/i18n/language";
 import type { AiReflection, DayEntry } from "@/types/goals";
 
 /**
@@ -8,6 +9,7 @@ import type { AiReflection, DayEntry } from "@/types/goals";
  * odpowiada, więc pętla „refleksja → poranny krok → widżet” działa zawsze.
  */
 
+/** Zapisywane w danych jako nazwa modelu, więc takie samo w obu językach. */
 export const LOCAL_MODEL = "lokalnie";
 
 function sentence(text: string): string {
@@ -20,7 +22,7 @@ function clip(text: string, max: number): string {
 }
 
 export function localReflection(ctx: ReflectionContext): AiReflection {
-  const { goal, answer } = ctx;
+  const { goal, answer, language: lang } = ctx;
   const note = sentence(ctx.note);
   const obstacle = sentence(ctx.obstacle);
   const milestone = nextMilestone(goal);
@@ -45,42 +47,44 @@ export function localReflection(ctx: ReflectionContext): AiReflection {
 
   const parts: string[] = [];
   if (answer === "yes") {
-    parts.push(`Ten dzień pracował na cel „${goal.title}”.`);
-    if (note) parts.push(`Zrobione: ${note}.`);
+    parts.push(translate(lang, "local.yes", { goal: goal.title }));
+    if (note) parts.push(translate(lang, "local.done", { note }));
   } else if (answer === "partly") {
-    parts.push(`Mały krok to wciąż krok w stronę celu „${goal.title}”.`);
-    if (note) parts.push(`Zrobione: ${note}.`);
-    if (obstacle) parts.push(`Hamowało: ${obstacle}.`);
+    parts.push(translate(lang, "local.partly", { goal: goal.title }));
+    if (note) parts.push(translate(lang, "local.done", { note }));
+    if (obstacle) parts.push(translate(lang, "local.slowed", { obstacle }));
   } else {
     parts.push(
       obstacle
-        ? `Dziś cel „${goal.title}” musiał poczekać — przeszkodziło: ${obstacle}.`
-        : `Dziś cel „${goal.title}” musiał poczekać.`,
+        ? translate(lang, "local.noBecause", { goal: goal.title, obstacle })
+        : translate(lang, "local.no", { goal: goal.title }),
     );
-    parts.push("Jeden słabszy dzień nie zmienia kierunku.");
+    parts.push(translate(lang, "local.weakDay"));
   }
 
-  if (answer !== "no" && streak > 1) parts.push(`To już ${streak} dni z rzędu w dobrą stronę.`);
+  if (answer !== "no" && streak > 1) {
+    parts.push(translate(lang, "local.streak", { count: streak }));
+  }
   if (goal.progress + 10 < elapsed) {
-    parts.push(
-      `Postęp (${goal.progress}%) jest za upływem czasu (${elapsed}%), a zostało ${left} dni — warto dołożyć tempa.`,
-    );
+    parts.push(count(lang, "local.behind", left, { progress: goal.progress, elapsed }));
   } else if (goal.progress >= elapsed && elapsed > 0) {
-    parts.push(`Postęp (${goal.progress}%) nadąża za czasem (${elapsed}%). Dobre tempo.`);
+    parts.push(translate(lang, "local.onTrack", { progress: goal.progress, elapsed }));
   }
 
-  const target = milestone ? `„${milestone.title}”` : `cel „${goal.title}”`;
+  const target = milestone
+    ? translate(lang, "common.quote", { text: milestone.title })
+    : translate(lang, "local.targetGoal", { goal: goal.title });
   const nextStep =
     answer === "no"
-      ? `Zacznij dzień od 15 minut na ${target}, zanim cokolwiek innego zabierze Ci czas.`
+      ? translate(lang, "local.stepNo", { target })
       : obstacle
-        ? `Zaplanuj 30 minut na ${target} o stałej porze, z zapasem na to, co dziś przeszkodziło („${clip(obstacle, 40)}”).`
-        : `Poświęć 30 minut na ${target} i zapisz jeden konkretny efekt.`;
+        ? translate(lang, "local.stepObstacle", { target, obstacle: clip(obstacle, 40) })
+        : translate(lang, "local.step", { target });
 
   const motivation =
     answer === "no"
-      ? "Wracasz do gry. Jeden mały krok wystarczy."
-      : clip(`Pamiętaj, po co: ${sentence(goal.why)}.`, 110);
+      ? translate(lang, "local.motivationNo")
+      : clip(translate(lang, "local.motivation", { why: sentence(goal.why) }), 110);
 
   return {
     summary: clip(parts.join(" "), 600),

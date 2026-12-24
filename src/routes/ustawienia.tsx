@@ -1,5 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AlarmClock, Bell, Check, LayoutPanelTop, Moon, Server, Sun } from "lucide-react";
+import {
+  AlarmClock,
+  Bell,
+  Check,
+  Languages,
+  LayoutPanelTop,
+  Moon,
+  Server,
+  Sun,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { AppUpdateCard } from "@/components/app-update";
@@ -7,12 +16,13 @@ import { StudioBadge } from "@/components/StudioBadge";
 import { AppShell } from "@/components/AppShell";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { CardLabel, GlassCard } from "@/components/GlassCard";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { WidgetPreview } from "@/components/WidgetPreview";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useAppState } from "@/context/app-state";
-import { AiError, listModels, normalizeBaseUrl } from "@/lib/ai";
+import { aiErrorText, listModels, normalizeBaseUrl } from "@/lib/ai";
 import { widgetPayload } from "@/lib/motivation";
 import {
   getReminderPermissions,
@@ -23,22 +33,11 @@ import {
   syncNative,
   type ReminderPermissions,
 } from "@/lib/native";
+import { pageHead } from "@/lib/i18n/page-head";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 export const Route = createFileRoute("/ustawienia")({
-  head: () => ({
-    meta: [
-      { title: "Ustawienia — Kierunek" },
-      {
-        name: "description",
-        content: "Godziny przypomnień, powiadomienia, widżet, AI Gateway i wybór głównego celu.",
-      },
-      { property: "og:title", content: "Ustawienia — Kierunek" },
-      {
-        property: "og:description",
-        content: "Godziny przypomnień, powiadomienia, widżet, AI Gateway i wybór głównego celu.",
-      },
-    ],
-  }),
+  head: () => pageHead("settings"),
   component: SettingsPage,
 });
 
@@ -46,9 +45,10 @@ type ConnectionState =
   | { status: "idle" }
   | { status: "checking" }
   | { status: "ok"; models: string[] }
-  | { status: "error"; message: string };
+  | { status: "error"; error: unknown };
 
 function SettingsPage() {
+  const { lang, t, n } = useLanguage();
   const { data, setPrimaryGoal, updateSettings, updateAiSettings, loadDemoData, resetData } =
     useAppState();
   const { settings } = data;
@@ -82,7 +82,7 @@ function SettingsPage() {
     if (checked && isNative() && permissions?.notifications !== "granted") {
       await requestNotificationPermission();
       refreshPermissions();
-      void syncNative({ ...data, settings: { ...settings, notificationsEnabled: true } });
+      void syncNative({ ...data, settings: { ...settings, notificationsEnabled: true } }, lang);
     }
   };
 
@@ -93,10 +93,7 @@ function SettingsPage() {
       setConnection({ status: "ok", models });
       if (!settings.ai.model && models[0]) updateAiSettings({ model: models[0] });
     } catch (e) {
-      setConnection({
-        status: "error",
-        message: e instanceof AiError ? e.message : "Nie udało się połączyć.",
-      });
+      setConnection({ status: "error", error: e });
     }
   };
 
@@ -108,33 +105,31 @@ function SettingsPage() {
   }
 
   return (
-    <AppShell title="Ustawienia">
+    <AppShell title={t("settings.title")}>
       <GlassCard className="rounded-[28px] p-6">
-        <CardLabel>Rytm dnia</CardLabel>
-        <h1 className="font-display mt-3 text-4xl leading-tight">Dwa krótkie momenty skupienia.</h1>
-        <p className="mt-3 text-sm leading-relaxed text-foreground/50">
-          Rano „Cel na dziś”. Wieczorem chwila na refleksję.
-        </p>
+        <CardLabel>{t("settings.rhythm")}</CardLabel>
+        <h1 className="font-display mt-3 text-4xl leading-tight">{t("settings.heading")}</h1>
+        <p className="mt-3 text-sm leading-relaxed text-foreground/50">{t("settings.intro")}</p>
       </GlassCard>
 
       <GlassCard>
         <div className="flex items-center gap-3">
           <Bell className="size-4 text-primary" />
           <div className="flex-1">
-            <p className="text-sm font-medium">Powiadomienia</p>
-            <p className="text-xs text-foreground/45">„Cel na dziś” i „Wieczorna refleksja”</p>
+            <p className="text-sm font-medium">{t("settings.notifications")}</p>
+            <p className="text-xs text-foreground/45">{t("settings.notificationsHint")}</p>
           </div>
           <Switch
             checked={settings.notificationsEnabled}
             onCheckedChange={(checked) => void toggleNotifications(checked)}
-            aria-label="Włącz powiadomienia"
+            aria-label={t("settings.notificationsSwitch")}
           />
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <label className="rounded-xl bg-glass-soft p-3 text-xs text-foreground/50">
             <span className="mb-2 flex items-center gap-2">
               <Sun className="size-4 text-primary" />
-              Rano
+              {t("settings.morning")}
             </span>
             <Input
               type="time"
@@ -149,7 +144,7 @@ function SettingsPage() {
           <label className="rounded-xl bg-glass-soft p-3 text-xs text-foreground/50">
             <span className="mb-2 flex items-center gap-2">
               <Moon className="size-4 text-primary" />
-              Wieczór
+              {t("settings.evening")}
             </span>
             <Input
               type="time"
@@ -167,7 +162,7 @@ function SettingsPage() {
           <div className="mt-4 space-y-2">
             {permissions.notifications !== "granted" ? (
               <div className="rounded-xl bg-destructive/10 p-3 text-xs leading-relaxed text-foreground/75 ring-1 ring-destructive/30">
-                Android blokuje powiadomienia tej aplikacji.
+                {t("settings.blocked")}
                 <Button
                   type="button"
                   variant="ghost"
@@ -175,30 +170,27 @@ function SettingsPage() {
                   onClick={() =>
                     void requestNotificationPermission().then(() => {
                       refreshPermissions();
-                      void syncNative(data);
+                      void syncNative(data, lang);
                     })
                   }
                 >
-                  Zezwól na powiadomienia
+                  {t("settings.allow")}
                 </Button>
               </div>
             ) : null}
             {permissions.notifications === "granted" && !permissions.exactAlarms ? (
               <div className="rounded-xl bg-glass-soft p-3 text-xs leading-relaxed text-foreground/60 ring-1 ring-hairline">
                 <p className="flex items-center gap-2 font-medium text-foreground/80">
-                  <AlarmClock className="size-4 text-primary" /> Dokładne godziny
+                  <AlarmClock className="size-4 text-primary" /> {t("settings.exact")}
                 </p>
-                <p className="mt-1">
-                  Bez zgody na „Alarmy i przypomnienia” Android może opóźnić powiadomienie o
-                  kilka–kilkanaście minut.
-                </p>
+                <p className="mt-1">{t("settings.exactText")}</p>
                 <Button
                   type="button"
                   variant="ghost"
                   className="mt-2 h-8 w-full rounded-lg bg-glass text-xs"
                   onClick={() => void openExactAlarmSettings().then(refreshPermissions)}
                 >
-                  Otwórz ustawienia alarmów
+                  {t("settings.exactOpen")}
                 </Button>
               </div>
             ) : null}
@@ -208,13 +200,13 @@ function SettingsPage() {
                 variant="ghost"
                 className="h-9 w-full rounded-xl bg-glass-soft text-xs"
                 onClick={() =>
-                  void sendTestNotification(data).then(() => {
+                  void sendTestNotification(data, lang).then(() => {
                     setTestSent(true);
                     setTimeout(() => setTestSent(false), 6000);
                   })
                 }
               >
-                {testSent ? "Powiadomienie za 5 sekund…" : "Wyślij testowe powiadomienie"}
+                {testSent ? t("settings.testSent") : t("settings.testSend")}
               </Button>
             ) : null}
           </div>
@@ -225,28 +217,26 @@ function SettingsPage() {
         <div className="flex items-center gap-3">
           <LayoutPanelTop className="size-4 text-primary" />
           <div className="flex-1">
-            <p className="text-sm font-medium">Widżet 4×1</p>
-            <p className="text-xs text-foreground/45">Motywujący tekst o celu na ekranie głównym</p>
+            <p className="text-sm font-medium">{t("settings.widget")}</p>
+            <p className="text-xs text-foreground/45">{t("settings.widgetHint")}</p>
           </div>
         </div>
         <div className="mt-4">
-          <WidgetPreview payload={widgetPayload(data)} />
+          <WidgetPreview payload={widgetPayload(data, lang)} />
         </div>
         <p className="mt-3 text-xs leading-relaxed text-foreground/45">
-          Przytrzymaj palec na pustym miejscu ekranu głównego → Widżety → Kierunek. Tekst zmienia
-          się codziennie; po wieczornej refleksji z AI widżet pokazuje motywację wygenerowaną dla
-          Ciebie.
+          {t("settings.widgetHelp")}
         </p>
       </GlassCard>
 
       <GlassCard>
-        <CardLabel>Główny cel</CardLabel>
+        <CardLabel>{t("settings.mainGoal")}</CardLabel>
         <p className="mt-2 text-xs leading-relaxed text-foreground/45">
-          Ten cel zobaczysz codziennie na pierwszym ekranie, w powiadomieniach i na widżecie.
+          {t("settings.mainGoalHint")}
         </p>
         <div className="mt-4 space-y-2">
           {data.goals.length === 0 ? (
-            <p className="text-sm text-foreground/50">Nie masz jeszcze celów.</p>
+            <p className="text-sm text-foreground/50">{t("settings.noGoals")}</p>
           ) : null}
           {data.goals.map((goal) => {
             const active = settings.primaryGoalId === goal.id;
@@ -264,7 +254,9 @@ function SettingsPage() {
                 />
                 <span className="min-w-0 flex-1 truncate text-sm">{goal.title}</span>
                 {active ? (
-                  <span className="text-[10px] font-semibold uppercase text-primary">Główny</span>
+                  <span className="text-[10px] font-semibold uppercase text-primary">
+                    {t("settings.main")}
+                  </span>
                 ) : null}
               </label>
             );
@@ -277,17 +269,17 @@ function SettingsPage() {
           <Server className="size-4 text-primary" />
           <div className="flex-1">
             <p className="text-sm font-medium">AI Gateway</p>
-            <p className="text-xs text-foreground/45">Model na ThinkCentre, przez Tailscale</p>
+            <p className="text-xs text-foreground/45">{t("settings.aiHint")}</p>
           </div>
           <Switch
             checked={settings.ai.enabled}
             onCheckedChange={(checked) => updateAiSettings({ enabled: checked })}
-            aria-label="Włącz podsumowania AI"
+            aria-label={t("settings.aiSwitch")}
           />
         </div>
 
         <label htmlFor="ai-url" className="mt-5 block text-xs font-medium text-foreground/65">
-          Adres (API zgodne z OpenAI)
+          {t("settings.aiUrl")}
         </label>
         <Input
           id="ai-url"
@@ -308,7 +300,7 @@ function SettingsPage() {
         ) : null}
 
         <label htmlFor="ai-model" className="mt-4 block text-xs font-medium text-foreground/65">
-          Model
+          {t("settings.aiModel")}
         </label>
         <Input
           id="ai-model"
@@ -317,12 +309,12 @@ function SettingsPage() {
           spellCheck={false}
           value={settings.ai.model}
           onChange={(e) => updateAiSettings({ model: e.target.value })}
-          placeholder="np. qwen3:8b"
+          placeholder={t("settings.aiModelExample")}
           className="mt-2 h-11 rounded-xl bg-glass-soft"
         />
 
         <label htmlFor="ai-key" className="mt-4 block text-xs font-medium text-foreground/65">
-          Klucz API <span className="text-foreground/35">(opcjonalnie)</span>
+          {t("settings.aiKey")} <span className="text-foreground/35">{t("common.optional")}</span>
         </label>
         <Input
           id="ai-key"
@@ -341,18 +333,18 @@ function SettingsPage() {
           onClick={() => void testConnection()}
           className="mt-4 w-full rounded-xl bg-glass-soft"
         >
-          {connection.status === "checking" ? "Łączę…" : "Testuj połączenie i pobierz modele"}
+          {connection.status === "checking" ? t("settings.connecting") : t("settings.connect")}
         </Button>
 
         {connection.status === "error" ? (
           <p className="mt-3 rounded-xl bg-destructive/10 p-3 text-xs leading-relaxed text-foreground/75 ring-1 ring-destructive/30">
-            {connection.message}
+            {aiErrorText(connection.error, lang, "ai.noConnection")}
           </p>
         ) : null}
         {connection.status === "ok" ? (
           <div className="mt-3">
             <p className="flex items-center gap-1.5 text-xs text-primary">
-              <Check className="size-3.5" /> Połączono · {connection.models.length} modeli
+              <Check className="size-3.5" /> {n("settings.connected", connection.models.length)}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {connection.models.map((model) => (
@@ -371,10 +363,21 @@ function SettingsPage() {
       </GlassCard>
 
       <GlassCard>
-        <CardLabel>Dane</CardLabel>
-        <p className="mt-2 text-xs leading-relaxed text-foreground/45">
-          Wszystko jest zapisane tylko na tym telefonie.
-        </p>
+        <div className="flex items-center gap-3">
+          <Languages className="size-4 text-primary" />
+          <div className="flex-1">
+            <p id="language" className="text-sm font-medium">
+              {t("settings.language")}
+            </p>
+            <p className="text-xs text-foreground/45">{t("settings.languageHint")}</p>
+          </div>
+        </div>
+        <LanguageSwitch labelledBy="language" />
+      </GlassCard>
+
+      <GlassCard>
+        <CardLabel>{t("settings.data")}</CardLabel>
+        <p className="mt-2 text-xs leading-relaxed text-foreground/45">{t("settings.dataHint")}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           {data.goals.length === 0 ? (
             <Button
@@ -383,18 +386,18 @@ function SettingsPage() {
               className="rounded-xl bg-glass-soft text-xs"
               onClick={loadDemoData}
             >
-              Przykładowe dane
+              {t("settings.demo")}
             </Button>
           ) : (
             <ConfirmAction
               trigger={
                 <Button type="button" variant="ghost" className="rounded-xl bg-glass-soft text-xs">
-                  Przykładowe dane
+                  {t("settings.demo")}
                 </Button>
               }
-              title="Zastąpić dane przykładowymi?"
-              description="Twoje cele i wpisy zostaną zastąpione danymi demonstracyjnymi. Ustawienia AI zostaną zachowane."
-              confirmLabel="Zastąp"
+              title={t("settings.demoTitle")}
+              description={t("settings.demoText")}
+              confirmLabel={t("settings.demoConfirm")}
               onConfirm={loadDemoData}
             />
           )}
@@ -405,18 +408,18 @@ function SettingsPage() {
                 variant="ghost"
                 className="rounded-xl bg-glass-soft text-xs text-destructive-foreground"
               >
-                Wyczyść wszystko
+                {t("settings.clear")}
               </Button>
             }
-            title="Usunąć wszystkie dane?"
-            description="Cele, wpisy i ustawienia zostaną trwale usunięte z tego telefonu."
-            confirmLabel="Usuń"
+            title={t("settings.clearTitle")}
+            description={t("settings.clearText")}
+            confirmLabel={t("settings.clearConfirm")}
             onConfirm={resetData}
           />
         </div>
       </GlassCard>
 
-      <AppUpdateCard polish />
+      <AppUpdateCard polish={lang === "pl"} />
       <StudioBadge />
     </AppShell>
   );

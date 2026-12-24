@@ -9,25 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { useAppState, type GoalDraft, type MilestoneDraft } from "@/context/app-state";
 import { goalById, todayISO } from "@/lib/goals";
-import { HORIZON_LABEL, HORIZON_ORDER, type Horizon } from "@/types/goals";
+import { HORIZON_ORDER, type Horizon } from "@/types/goals";
+import { pageHead } from "@/lib/i18n/page-head";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 
 export const Route = createFileRoute("/cele/nowy")({
   validateSearch: (search: Record<string, unknown>): { edit?: string } =>
     typeof search["edit"] === "string" ? { edit: search["edit"] } : {},
-  head: () => ({
-    meta: [
-      { title: "Nowy cel — Kierunek" },
-      {
-        name: "description",
-        content: "Zapisz kierunek, motywację, termin i kamienie milowe celu.",
-      },
-      { property: "og:title", content: "Nowy cel — Kierunek" },
-      {
-        property: "og:description",
-        content: "Zapisz kierunek, motywację, termin i kamienie milowe celu.",
-      },
-    ],
-  }),
+  head: () => pageHead("form"),
   component: GoalFormPage,
 });
 
@@ -40,6 +29,7 @@ function futureDate(months: number): string {
 const HORIZON_MONTHS: Record<Horizon, number> = { "3m": 3, "6m": 6, "1y": 12, "2y": 24 };
 
 function GoalFormPage() {
+  const { t } = useLanguage();
   const { edit } = Route.useSearch();
   const navigate = useNavigate({ from: "/cele/nowy" });
   const { data, createGoal, updateGoal } = useAppState();
@@ -68,43 +58,41 @@ function GoalFormPage() {
     draft.title.trim().length > 0 && draft.why.trim().length > 0 && draft.targetDate.length > 0;
 
   return (
-    <AppShell title={existing ? "Edytuj cel" : "Nowy cel"}>
+    <AppShell title={existing ? t("form.edit") : t("form.new")}>
       <GlassCard className="rounded-[28px] p-6">
-        <CardLabel>Kierunek</CardLabel>
+        <CardLabel>{t("form.direction")}</CardLabel>
         <h1 className="font-display mt-3 text-3xl leading-tight">
-          {existing ? "Doprecyzuj swój cel." : "Dokąd chcesz dojść?"}
+          {existing ? t("form.editHeading") : t("form.newHeading")}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-foreground/50">
-          Nazwij rezultat tak, żeby od razu było wiadomo, co oznacza jego osiągnięcie.
-        </p>
+        <p className="mt-2 text-sm leading-relaxed text-foreground/50">{t("form.hint")}</p>
       </GlassCard>
 
       <GlassCard>
         <label htmlFor="goal-title" className="text-xs font-medium text-foreground/65">
-          Nazwa celu
+          {t("form.name")}
         </label>
         <Input
           id="goal-title"
           value={draft.title}
           onChange={(event) => update("title", event.target.value)}
-          placeholder="np. Otworzyć własną pracownię"
+          placeholder={t("form.nameExample")}
           className="mt-2 h-11 rounded-xl bg-glass-soft"
         />
         <label htmlFor="goal-why" className="mt-5 block text-xs font-medium text-foreground/65">
-          Dlaczego to jest ważne?
+          {t("form.why")}
         </label>
         <textarea
           id="goal-why"
           value={draft.why}
           onChange={(event) => update("why", event.target.value)}
-          placeholder="Jedno zdanie, które chcesz widzieć każdego ranka"
+          placeholder={t("form.whyExample")}
           rows={3}
           className="mt-2 w-full resize-none rounded-xl border border-input bg-glass-soft px-3 py-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-ring"
         />
       </GlassCard>
 
       <GlassCard>
-        <CardLabel>Horyzont</CardLabel>
+        <CardLabel>{t("form.horizon")}</CardLabel>
         <div className="mt-4 grid grid-cols-4 gap-2">
           {HORIZON_ORDER.map((horizon) => (
             <Button
@@ -117,12 +105,12 @@ function GoalFormPage() {
               }}
               className="rounded-xl px-1 text-xs"
             >
-              {HORIZON_LABEL[horizon]}
+              {t(`horizon.${horizon}`)}
             </Button>
           ))}
         </div>
         <label htmlFor="target-date" className="mt-5 block text-xs font-medium text-foreground/65">
-          Data docelowa
+          {t("form.targetDate")}
         </label>
         <Input
           id="target-date"
@@ -136,7 +124,7 @@ function GoalFormPage() {
 
       <GlassCard>
         <div className="flex items-center justify-between">
-          <CardLabel>Postęp początkowy</CardLabel>
+          <CardLabel>{t("form.startProgress")}</CardLabel>
           <span className="text-sm tabular-nums text-primary">{draft.progress}%</span>
         </div>
         <Slider
@@ -148,7 +136,7 @@ function GoalFormPage() {
       </GlassCard>
 
       <GlassCard>
-        <CardLabel>Kamienie milowe</CardLabel>
+        <CardLabel>{t("form.milestones")}</CardLabel>
         <div className="mt-4 space-y-2">
           {draft.milestones.map((milestone, index) => (
             <div
@@ -159,7 +147,7 @@ function GoalFormPage() {
                 <Input
                   value={milestone.title}
                   onChange={(event) => updateMilestone(index, { title: event.target.value })}
-                  placeholder={`Krok ${index + 1}`}
+                  placeholder={t("form.step", { number: index + 1 })}
                   className="h-10 rounded-lg bg-glass-soft"
                 />
                 {draft.milestones.length > 1 ? (
@@ -167,7 +155,7 @@ function GoalFormPage() {
                     type="button"
                     size="icon"
                     variant="ghost"
-                    aria-label="Usuń krok"
+                    aria-label={t("form.removeStep")}
                     onClick={() =>
                       update(
                         "milestones",
@@ -180,7 +168,7 @@ function GoalFormPage() {
                 ) : null}
               </div>
               <label className="mt-2 flex items-center gap-2 px-1 text-[11px] text-foreground/45">
-                Termin
+                {t("form.due")}
                 <Input
                   type="date"
                   value={milestone.dueDate}
@@ -201,7 +189,7 @@ function GoalFormPage() {
           }
         >
           <Plus />
-          Dodaj krok
+          {t("form.addStep")}
         </Button>
       </GlassCard>
 
@@ -213,7 +201,7 @@ function GoalFormPage() {
           navigate({ to: "/cele/$id", params: { id: goal.id } });
         }}
       >
-        {existing ? "Zapisz zmiany" : "Utwórz cel"}
+        {existing ? t("form.save") : t("form.create")}
       </Button>
     </AppShell>
   );

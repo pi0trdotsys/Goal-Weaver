@@ -8,29 +8,30 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AppUpdateDialog } from "@/components/app-update";
 import { NativeBridge } from "@/components/NativeBridge";
 import { AppStateProvider } from "@/context/app-state";
+import { useLanguage } from "@/lib/i18n/useLanguage";
+import { currentLanguage } from "@/lib/i18n/language";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
+  const { t } = useLanguage();
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Nie ma takiej strony</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Ten adres nie prowadzi do żadnego ekranu aplikacji.
-        </p>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">{t("notFound.title")}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{t("notFound.text")}</p>
         <div className="mt-6">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Wróć do „Dziś”
+            {t("error.home")}
           </Link>
         </div>
       </div>
@@ -41,6 +42,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const { t } = useLanguage();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -48,10 +50,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">Coś poszło nie tak</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Ten ekran się nie wczytał. Spróbuj ponownie albo wróć do ekranu głównego.
-        </p>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("error.title")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("error.text")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
@@ -60,13 +60,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Spróbuj ponownie
+            {t("error.retry")}
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Wróć do „Dziś”
+            {t("error.home")}
           </a>
         </div>
       </div>
@@ -78,6 +78,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { title: "Kierunek" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#23231E" },
       { property: "og:type", content: "website" },
@@ -104,8 +105,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const { lang } = useLanguage();
+  const drawn = useRef(currentLanguage());
+
+  // Ekrany rysują się same, a atrybut strony i tytuły tras trzeba odświeżyć.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    if (drawn.current === lang) return;
+    drawn.current = lang;
+    void router.invalidate();
+  }, [lang, router]);
+
   return (
-    <html lang="pl">
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -119,6 +132,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { lang } = useLanguage();
   const home = useRouterState({ select: (s) => s.location.pathname === "/" });
 
   return (
@@ -126,7 +140,7 @@ function RootComponent() {
       <AppStateProvider>
         <NativeBridge />
         {/* Sama z siebie tylko na ekranie głównym: na innych może być niezapisany tekst. */}
-        <AppUpdateDialog polish quiet={!home} />
+        <AppUpdateDialog polish={lang === "pl"} quiet={!home} />
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </AppStateProvider>

@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_description">Twój cel i motywujący tekst na każdy dzień</string>
+    <string name="widget_empty">Zapisz swój pierwszy cel. Dokąd zmierzasz?</string>
+    <string name="widget_progress_caption">POSTĘP</string>
+    <plurals name="days">
+        <item quantity="one">%d dzień</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dni</item>
+        <item quantity="other">%d dni</item>
+    </plurals>
+</resources>

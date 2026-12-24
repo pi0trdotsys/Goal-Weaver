@@ -28,6 +28,7 @@ Brak ograniczeń** — HyperOS agresywnie usypia aplikacje, co może opóźniać
 ## Powiadomienia
 
 Plugin `@capacitor/local-notifications`, kanał `reminders` („Przypomnienia o celu”).
+Treść i nazwa kanału są w języku aplikacji.
 
 - `syncNative()` kasuje zaplanowane powiadomienia (id 1000–2999) i planuje nowe na
   **14 dni do przodu**: poranne `1000+i` („Cel na dziś”) i wieczorne `2000+i`
@@ -65,6 +66,8 @@ Dodanie: przytrzymaj puste miejsce ekranu głównego → Widżety → **Kierunek
 - `lines` to „po co” celu, liczba dni, najbliższy kamień milowy, postęp i kilka stałych
   zdań (`goalLines()` w `motivation.ts`). Reguła wyboru musi być identyczna w
   `lineForDay()` (TS) i `GoalWidgetProvider.lineForDay()` (Java).
+- Liczba dni i podpis postępu są w języku z pola `language` (`res/values`, `res/values-pl`), tym samym co `lines`.
+  Zapis sprzed dodania angielskiego nie ma tego pola i zostaje po polsku do otwarcia aplikacji.
 - Podgląd w aplikacji: Ustawienia → Widżet 4×1 (`WidgetPreview.tsx`).
 
 ## Ikona i motyw

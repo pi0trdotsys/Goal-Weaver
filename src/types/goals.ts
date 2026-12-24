@@ -90,24 +90,4 @@ export interface AppData {
   settings: Settings;
 }
 
-export const HORIZON_LABEL: Record<Horizon, string> = {
-  "3m": "3 miesiące",
-  "6m": "6 miesięcy",
-  "1y": "rok",
-  "2y": "dwa lata",
-};
-
-export const HORIZON_SHORT: Record<Horizon, string> = {
-  "3m": "3m",
-  "6m": "6m",
-  "1y": "1r",
-  "2y": "2l",
-};
-
 export const HORIZON_ORDER: Horizon[] = ["3m", "6m", "1y", "2y"];
-
-export const ANSWER_LABEL: Record<DayAnswer, string> = {
-  yes: "Tak",
-  partly: "Częściowo",
-  no: "Nie",
-};

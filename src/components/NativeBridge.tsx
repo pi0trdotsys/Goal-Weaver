@@ -2,6 +2,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { useAppState } from "@/context/app-state";
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import { ensureChannel, isNative, requestNotificationPermission, syncNative } from "@/lib/native";
 
 const PERMISSION_ASKED_KEY = "goal-weaver:notification-permission-asked";
@@ -17,8 +18,11 @@ export function NativeBridge() {
   const { data } = useAppState();
   const navigate = useNavigate();
   const router = useRouter();
-  const dataRef = useRef(data);
-  dataRef.current = data;
+  const { lang } = useLanguage();
+  const latest = useRef({ data, lang });
+  latest.current = { data, lang };
+
+  useEffect(() => void ensureChannel(lang), [lang]);
 
   useEffect(() => {
     if (!isNative()) return;
@@ -32,8 +36,6 @@ export function NativeBridge() {
       ]);
       if (cancelled) return;
 
-      await ensureChannel();
-
       const tap = await LocalNotifications.addListener(
         "localNotificationActionPerformed",
         (action) => {
@@ -45,7 +47,10 @@ export function NativeBridge() {
         if (canGoBack && router.state.location.pathname !== "/") router.history.back();
         else void App.exitApp();
       });
-      const resume = await App.addListener("resume", () => void syncNative(dataRef.current));
+      const resume = await App.addListener(
+        "resume",
+        () => void syncNative(latest.current.data, latest.current.lang),
+      );
       cleanups.push(
         () => void tap.remove(),
         () => void back.remove(),
@@ -65,7 +70,7 @@ export function NativeBridge() {
         } catch {
           // jw.
         }
-        if (granted) void syncNative(dataRef.current);
+        if (granted) void syncNative(latest.current.data, latest.current.lang);
       }
     })();
 

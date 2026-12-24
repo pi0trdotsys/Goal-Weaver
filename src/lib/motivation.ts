@@ -1,11 +1,12 @@
 import {
   addDaysISO,
-  daysLabelPL,
+  daysLabel,
   daysLeft,
   latestReflectionEntry,
   nextMilestone,
   todayISO,
 } from "@/lib/goals";
+import { translate, type Language } from "@/lib/i18n/language";
 import type { AppData, Goal } from "@/types/goals";
 
 /**
@@ -17,36 +18,39 @@ import type { AppData, Goal } from "@/types/goals";
  * Znacznik liczby pozostałych dni w `lines` — podstawiany w dniu wyświetlenia
  * (tu i w GoalWidgetProvider.java), żeby widżet nie pokazywał starej liczby.
  */
-export const DAYS_TOKEN = "{days}";
+const DAYS_TOKEN = "{days}";
 
 /** Stałe zdania, rotowane razem z tymi opartymi o cel. Własne, bez cytatów. */
 const GENERIC_LINES = [
-  "Kierunek jest ważniejszy niż tempo.",
-  "Nie musisz dziś dużo. Wystarczy, że zrobisz coś.",
-  "Mały krok dziś to mniej pracy jutro.",
-  "Rzeczy wielkie składają się ze zwykłych dni.",
-  "Zrób dziś to, za co jutro sobie podziękujesz.",
-  "Konsekwencja wygrywa z motywacją.",
-  "Jeden konkretny ruch jest lepszy niż dziesięć planów.",
-];
+  "widget.line.1",
+  "widget.line.2",
+  "widget.line.3",
+  "widget.line.4",
+  "widget.line.5",
+  "widget.line.6",
+  "widget.line.7",
+] as const;
 
 /** Zdania o konkretnym celu — rotowane codziennie na widżecie. */
-export function goalLines(goal: Goal, from: string = todayISO()): string[] {
+export function goalLines(goal: Goal, lang: Language, from: string = todayISO()): string[] {
   const left = daysLeft(goal.targetDate, from);
   const milestone = nextMilestone(goal);
   const lines = [
     goal.why,
-    left > 0 ? `Zostało ${DAYS_TOKEN}. Każdy z nich się liczy.` : "To jest ten moment. Domknij to.",
-    milestone ? `Najbliższy kamień milowy: ${milestone.title}.` : null,
+    // {days} zostaje w tekście do dnia wyświetlenia.
+    translate(lang, left > 0 ? "widget.left" : "widget.now"),
+    milestone ? translate(lang, "widget.milestone", { milestone: milestone.title }) : null,
     goal.progress > 0
-      ? `${goal.progress}% za Tobą. Reszta to suma zwykłych dni.`
-      : "Pierwszy krok jest najważniejszy. Zrób go dziś.",
-    ...GENERIC_LINES,
+      ? translate(lang, "widget.progress", { progress: goal.progress })
+      : translate(lang, "widget.firstStep"),
+    ...GENERIC_LINES.map((key) => translate(lang, key)),
   ];
   return lines.filter((line): line is string => Boolean(line && line.trim()));
 }
 
 export interface WidgetPayload {
+  /** Język zdań w `lines`; w nim widżet dopisuje dni i podpis postępu. */
+  language: Language;
   hasGoal: boolean;
   goalTitle: string;
   /** YYYY-MM-DD — widżet sam liczy pozostałe dni, więc działa bez otwierania aplikacji. */
@@ -62,10 +66,15 @@ export interface WidgetPayload {
   lines: string[];
 }
 
-export function widgetPayload(data: AppData, from: string = todayISO()): WidgetPayload {
+export function widgetPayload(
+  data: AppData,
+  lang: Language,
+  from: string = todayISO(),
+): WidgetPayload {
   const goal = data.goals.find((g) => g.id === data.settings.primaryGoalId) ?? data.goals[0];
   if (!goal) {
     return {
+      language: lang,
       hasGoal: false,
       goalTitle: "",
       targetDate: "",
@@ -73,7 +82,7 @@ export function widgetPayload(data: AppData, from: string = todayISO()): WidgetP
       pinned: "",
       pinnedUntil: "",
       nextStep: "",
-      lines: ["Zapisz swój pierwszy cel. Dokąd zmierzasz?"],
+      lines: [translate(lang, "widget.empty")],
     };
   }
 
@@ -82,6 +91,7 @@ export function widgetPayload(data: AppData, from: string = todayISO()): WidgetP
   const pinnedUntil = latest ? addDaysISO(latest.date, 1) : "";
 
   return {
+    language: lang,
     hasGoal: true,
     goalTitle: goal.title,
     targetDate: goal.targetDate,
@@ -89,7 +99,7 @@ export function widgetPayload(data: AppData, from: string = todayISO()): WidgetP
     pinned: latest?.reflection.motivation ?? "",
     pinnedUntil,
     nextStep: latest?.reflection.nextStep ?? "",
-    lines: goalLines(goal, from),
+    lines: goalLines(goal, lang, from),
   };
 }
 
@@ -99,7 +109,7 @@ export function lineForDay(payload: WidgetPayload, date: string = todayISO()): s
   if (payload.lines.length === 0) return "";
   const line = payload.lines[dayOfYear(date) % payload.lines.length] ?? "";
   return payload.targetDate
-    ? line.replace(DAYS_TOKEN, daysLabelPL(daysLeft(payload.targetDate, date)))
+    ? line.replace(DAYS_TOKEN, daysLabel(daysLeft(payload.targetDate, date), payload.language))
     : line;
 }
 
@@ -113,6 +123,7 @@ export function dayOfYear(iso: string): number {
 export function morningMessage(
   data: AppData,
   date: string,
+  lang: Language,
 ): { title: string; body: string } | null {
   const goal = data.goals.find((g) => g.id === data.settings.primaryGoalId) ?? data.goals[0];
   if (!goal) return null;
@@ -121,23 +132,31 @@ export function morningMessage(
   const latest = latestReflectionEntry(data.entries, goal.id, addDaysISO(date, -1), 0);
   if (latest?.reflection.nextStep) {
     return {
-      title: "Cel na dziś",
-      body: `${goal.title}\nNastępny krok: ${latest.reflection.nextStep}`,
+      title: translate(lang, "notice.morning"),
+      body: `${goal.title}\n${translate(lang, "notice.morningStep", { step: latest.reflection.nextStep })}`,
     };
   }
 
   const milestone = nextMilestone(goal);
   const left = daysLeft(goal.targetDate, date);
-  const tail = milestone ? `Najbliżej: ${milestone.title}.` : goal.why;
-  return { title: "Cel na dziś", body: `${goal.title} · ${daysLabelPL(left)}\n${tail}` };
+  const tail = milestone
+    ? translate(lang, "notice.morningMilestone", { milestone: milestone.title })
+    : goal.why;
+  return {
+    title: translate(lang, "notice.morning"),
+    body: `${goal.title} · ${daysLabel(left, lang)}\n${tail}`,
+  };
 }
 
 /** Treść wieczornego powiadomienia „Wieczorna refleksja”. */
-export function eveningMessage(data: AppData): { title: string; body: string } | null {
+export function eveningMessage(
+  data: AppData,
+  lang: Language,
+): { title: string; body: string } | null {
   const goal = data.goals.find((g) => g.id === data.settings.primaryGoalId) ?? data.goals[0];
   if (!goal) return null;
   return {
-    title: "Wieczorna refleksja",
-    body: `Czy dzisiejszy dzień przybliżył Cię do celu „${goal.title}”? Zapisz dwie linijki.`,
+    title: translate(lang, "notice.evening"),
+    body: translate(lang, "notice.eveningText", { goal: goal.title }),
   };
 }

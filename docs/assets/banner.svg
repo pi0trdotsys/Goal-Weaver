@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Kierunek — tracker celów długofalowych">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Kierunek, a tracker of long-term goals">
   <defs>
     <radialGradient id="halo" cx="640" cy="40" r="620" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#B07A41" stop-opacity="0.22"/>
@@ -20,7 +20,7 @@
     <rect width="1280" height="420" fill="url(#halo)"/>
     <rect y="260" width="1280" height="160" fill="url(#fade)"/>
 
-    <!-- znak: pierścień + łuk postępu 75% + punkt celu -->
+    <!-- mark: a ring, a 75% progress arc and the dot of the goal -->
     <g transform="translate(640 138)">
       <circle r="58" fill="#FFFFFF" fill-opacity="0.06"/>
       <circle r="42" fill="none" stroke="#ECEAE1" stroke-opacity="0.14" stroke-width="5"/>
@@ -31,9 +31,9 @@
     <text x="640" y="262" text-anchor="middle" fill="#ECEAE1"
           font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="54" letter-spacing="18">KIERUNEK</text>
     <text x="640" y="304" text-anchor="middle" fill="#ECEAE1" fill-opacity="0.55"
-          font-family="Figtree, 'Segoe UI', system-ui, sans-serif" font-size="20" letter-spacing="1">tracker celów długofalowych · 3 miesiące · 6 miesięcy · rok · dwa lata</text>
+          font-family="Figtree, 'Segoe UI', system-ui, sans-serif" font-size="20" letter-spacing="1">long-term goals · 3 months · 6 months · 1 year · 2 years</text>
     <text x="640" y="360" text-anchor="middle" fill="#B07A41"
-          font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="14" letter-spacing="4">LOCAL-FIRST  ·  ANDROID  ·  WIDŻET 4×1  ·  REFLEKSJA Z AI</text>
+          font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="14" letter-spacing="4">LOCAL-FIRST  ·  ANDROID  ·  4×1 WIDGET  ·  REFLECTION WITH AI</text>
 
     <rect x="0.5" y="0.5" width="1279" height="419" rx="28" fill="none" stroke="#FFFFFF" stroke-opacity="0.08"/>
   </g>

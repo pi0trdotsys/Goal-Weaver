@@ -2,13 +2,14 @@ import { z } from "zod";
 
 import {
   daysLeft,
-  formatDatePL,
+  formatDate,
   nextMilestone,
   sortedEntries,
   timeElapsedPercent,
 } from "@/lib/goals";
+import { count, translate, type Language, type Params } from "@/lib/i18n/language";
+import type { MessageKey } from "@/lib/i18n/messages";
 import type { AiReflection, AiSettings, DayAnswer, DayEntry, Goal } from "@/types/goals";
-import { ANSWER_LABEL, HORIZON_LABEL } from "@/types/goals";
 
 /**
  * Klient AI Gateway (API zgodne z OpenAI: LiteLLM, Ollama /v1, vLLM, LocalAI…).
@@ -19,7 +20,21 @@ import { ANSWER_LABEL, HORIZON_LABEL } from "@/types/goals";
 
 const REQUEST_TIMEOUT_MS = 120_000;
 
-export class AiError extends Error {}
+/** Niesie klucz tekstu, a nie sam tekst, żeby błąd pokazać w bieżącym języku. */
+export class AiError extends Error {
+  constructor(
+    readonly key: MessageKey,
+    readonly params: Params = {},
+  ) {
+    super(key);
+  }
+}
+
+export function aiErrorText(error: unknown, lang: Language, otherwise: MessageKey): string {
+  return error instanceof AiError
+    ? translate(lang, error.key, error.params)
+    : translate(lang, otherwise);
+}
 
 export function isAiConfigured(ai: AiSettings): boolean {
   return ai.enabled && ai.baseUrl.trim().length > 0 && ai.model.trim().length > 0;
@@ -37,7 +52,7 @@ export function normalizeBaseUrl(raw: string): string {
     const url = new URL(withScheme);
     if (url.pathname === "/" || url.pathname === "") return `${url.origin}/v1`;
   } catch {
-    throw new AiError("Nieprawidłowy adres gatewaya.");
+    throw new AiError("ai.badAddress");
   }
   return withScheme;
 }
@@ -54,30 +69,28 @@ function headers(ai: AiSettings): Record<string, string> {
 async function request(url: string, init: RequestInit): Promise<unknown> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new AiError("Model nie odpowiedział w ciągu 2 minut.")),
-      REQUEST_TIMEOUT_MS,
-    );
+    timer = setTimeout(() => reject(new AiError("ai.timeout")), REQUEST_TIMEOUT_MS);
   });
 
   try {
     const response = await Promise.race([fetch(url, init), timeout]);
     const text = await response.text();
     if (!response.ok) {
-      throw new AiError(
-        `Gateway zwrócił ${response.status}: ${text.slice(0, 200) || response.statusText}`,
-      );
+      throw new AiError("ai.status", {
+        status: response.status,
+        text: text.slice(0, 200) || response.statusText,
+      });
     }
     try {
       return JSON.parse(text) as unknown;
     } catch {
-      throw new AiError("Gateway zwrócił odpowiedź, która nie jest JSON-em.");
+      throw new AiError("ai.notJson");
     }
   } catch (error) {
     if (error instanceof AiError) throw error;
-    throw new AiError(
-      `Brak połączenia z gatewayem (${error instanceof Error ? error.message : String(error)}). Sprawdź adres i czy Tailscale jest włączony.`,
-    );
+    throw new AiError("ai.offline", {
+      reason: error instanceof Error ? error.message : String(error),
+    });
   } finally {
     clearTimeout(timer);
   }
@@ -88,10 +101,10 @@ const modelsSchema = z.object({ data: z.array(z.object({ id: z.string() })) });
 /** GET /models — służy też jako test połączenia. */
 export async function listModels(ai: AiSettings): Promise<string[]> {
   const base = normalizeBaseUrl(ai.baseUrl);
-  if (!base) throw new AiError("Podaj adres gatewaya.");
+  if (!base) throw new AiError("ai.noAddress");
   const json = await request(`${base}/models`, { method: "GET", headers: headers(ai) });
   const parsed = modelsSchema.safeParse(json);
-  if (!parsed.success) throw new AiError("Gateway odpowiedział, ale bez listy modeli.");
+  if (!parsed.success) throw new AiError("ai.noModels");
   return parsed.data.data.map((m) => m.id).sort();
 }
 
@@ -103,20 +116,13 @@ export interface ReflectionContext {
   obstacle: string;
   /** Wszystkie wpisy — funkcja sama wybierze ostatnie dni tego celu. */
   entries: DayEntry[];
+  /** Język polecenia dla modelu i podsumowania. */
+  language: Language;
 }
-
-export const SYSTEM_PROMPT = `Jesteś spokojnym, konkretnym coachem celów długofalowych. Odpowiadasz wyłącznie po polsku, zwięźle, ciepło, bez frazesów, bez emoji i bez markdownu.
-
-Zwracasz WYŁĄCZNIE jeden obiekt JSON o polach:
-{"summary": "...", "nextStep": "...", "motivation": "..."}
-
-- summary: 2–3 zdania podsumowania dnia w odniesieniu do celu. Nazwij jedną rzecz, która zadziałała, albo jedną, która przeszkodziła. Nie powtarzaj notatki słowo w słowo.
-- nextStep: JEDEN konkretny krok do wykonania jutro (15 minut – 2 godziny), zaczynający się od czasownika w trybie rozkazującym, maksymalnie 120 znaków. Powiąż go z najbliższym kamieniem milowym albo z tym, co dziś przeszkodziło. Użytkownik przeczyta go rano w powiadomieniu „Cel na dziś”, więc nie pisz w nim „jutro”.
-- motivation: jedno krótkie zdanie (maksymalnie 80 znaków) w 2. osobie, odwołujące się do tego, po co jest ten cel. Pokaże się na widżecie ekranu głównego.`;
 
 /** Buduje wiadomość użytkownika z kontekstem celu i ostatnich dni. */
 export function buildReflectionPrompt(ctx: ReflectionContext): string {
-  const { goal } = ctx;
+  const { goal, language: lang } = ctx;
   const milestone = nextMilestone(goal);
   const open = goal.milestones.filter((m) => !m.done);
   const done = goal.milestones.length - open.length;
@@ -126,31 +132,51 @@ export function buildReflectionPrompt(ctx: ReflectionContext): string {
   const previousStep = recent.find((e) => e.reflection)?.reflection?.nextStep;
 
   const lines = [
-    `CEL: ${goal.title}`,
-    `PO CO: ${goal.why}`,
-    `HORYZONT: ${HORIZON_LABEL[goal.horizon]}, termin ${formatDatePL(goal.targetDate)} (zostało ${daysLeft(goal.targetDate, ctx.date)} dni)`,
-    `POSTĘP: ${goal.progress}% (upłynęło ${timeElapsedPercent(goal, ctx.date)}% czasu)`,
-    `KAMIENIE MILOWE: ukończone ${done}/${goal.milestones.length}` +
+    translate(lang, "prompt.goal", { goal: goal.title }),
+    translate(lang, "prompt.why", { why: goal.why }),
+    count(lang, "prompt.horizon", daysLeft(goal.targetDate, ctx.date), {
+      horizon: translate(lang, `horizon.${goal.horizon}`),
+      date: formatDate(goal.targetDate, lang),
+    }),
+    translate(lang, "prompt.progress", {
+      progress: goal.progress,
+      elapsed: timeElapsedPercent(goal, ctx.date),
+    }),
+    translate(lang, "prompt.milestones", { done, all: goal.milestones.length }) +
       (open.length
-        ? `; otwarte: ${open
-            .slice(0, 4)
-            .map((m) => (m.dueDate ? `${m.title} (do ${formatDatePL(m.dueDate)})` : m.title))
-            .join("; ")}`
+        ? translate(lang, "prompt.open", {
+            list: open
+              .slice(0, 4)
+              .map((m) =>
+                m.dueDate
+                  ? translate(lang, "prompt.due", {
+                      milestone: m.title,
+                      date: formatDate(m.dueDate, lang),
+                    })
+                  : m.title,
+              )
+              .join("; "),
+          })
         : ""),
-    milestone ? `NAJBLIŻSZY KAMIEŃ MILOWY: ${milestone.title}` : null,
+    milestone ? translate(lang, "prompt.nextMilestone", { milestone: milestone.title }) : null,
     "",
-    "OSTATNIE DNI:",
+    translate(lang, "prompt.recent"),
     ...(recent.length
-      ? recent.map((e) => `- ${e.date}: ${ANSWER_LABEL[e.answer]}${e.note ? ` — ${e.note}` : ""}`)
-      : ["- brak wcześniejszych wpisów"]),
-    previousStep ? `WCZORAJSZY ZAPLANOWANY KROK: ${previousStep}` : null,
+      ? recent.map(
+          (e) =>
+            `- ${e.date}: ${translate(lang, `answer.${e.answer}`)}${e.note ? ` — ${e.note}` : ""}`,
+        )
+      : [translate(lang, "prompt.noRecent")]),
+    previousStep ? translate(lang, "prompt.yesterdayStep", { step: previousStep }) : null,
     "",
-    `DZIŚ (${ctx.date}):`,
-    `- Czy dzień przybliżył do celu: ${ANSWER_LABEL[ctx.answer]}`,
-    `- Co zrobiłem: ${ctx.note.trim() || "(brak notatki)"}`,
-    `- Co przeszkodziło: ${ctx.obstacle.trim() || "(nic nie wpisano)"}`,
+    translate(lang, "prompt.today", { date: ctx.date }),
+    translate(lang, "prompt.closer", { answer: translate(lang, `answer.${ctx.answer}`) }),
+    translate(lang, "prompt.did", { note: ctx.note.trim() || translate(lang, "prompt.noNote") }),
+    translate(lang, "prompt.obstacle", {
+      obstacle: ctx.obstacle.trim() || translate(lang, "prompt.noObstacle"),
+    }),
     "",
-    "Zwróć sam JSON.",
+    translate(lang, "prompt.onlyJson"),
   ];
   return lines.filter((l): l is string => l !== null).join("\n");
 }
@@ -186,17 +212,16 @@ export function parseReflection(
     .trim();
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
-  if (start === -1 || end <= start) throw new AiError("Model nie zwrócił JSON-a z podsumowaniem.");
+  if (start === -1 || end <= start) throw new AiError("ai.noSummary");
 
   let raw: unknown;
   try {
     raw = JSON.parse(cleaned.slice(start, end + 1));
   } catch {
-    throw new AiError("Model zwrócił uszkodzony JSON. Spróbuj ponownie.");
+    throw new AiError("ai.brokenJson");
   }
   const parsed = reflectionSchema.safeParse(raw);
-  if (!parsed.success)
-    throw new AiError("W odpowiedzi modelu brakuje pól summary / nextStep / motivation.");
+  if (!parsed.success) throw new AiError("ai.missingFields");
 
   return {
     summary: clip(parsed.data.summary, 600),
@@ -210,7 +235,7 @@ export async function generateReflection(
   ai: AiSettings,
   ctx: ReflectionContext,
 ): Promise<AiReflection> {
-  if (!isAiConfigured(ai)) throw new AiError("Skonfiguruj AI Gateway w Ustawieniach.");
+  if (!isAiConfigured(ai)) throw new AiError("ai.notConfigured");
   const base = normalizeBaseUrl(ai.baseUrl);
 
   const json = await request(`${base}/chat/completions`, {
@@ -222,14 +247,14 @@ export async function generateReflection(
       max_tokens: 1024,
       stream: false,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: translate(ctx.language, "prompt.system") },
         { role: "user", content: buildReflectionPrompt(ctx) },
       ],
     }),
   });
 
   const completion = completionSchema.safeParse(json);
-  if (!completion.success) throw new AiError("Nieoczekiwany format odpowiedzi gatewaya.");
+  if (!completion.success) throw new AiError("ai.badFormat");
   const content = completion.data.choices[0]?.message.content ?? "";
 
   return {

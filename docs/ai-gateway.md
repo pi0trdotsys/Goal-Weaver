@@ -49,7 +49,7 @@ i wiele modeli za jednym adresem, postaw przed Ollamą **LiteLLM** (port 4000).
   "max_tokens": 1024,
   "stream": false,
   "messages": [
-    { "role": "system", "content": "<SYSTEM_PROMPT z src/lib/ai.ts>" },
+    { "role": "system", "content": "<prompt.system z src/lib/i18n/messages.ts>" },
     { "role": "user", "content": "<buildReflectionPrompt()>" }
   ]
 }
@@ -70,6 +70,8 @@ ogrodzenia ` ```json `, tekst przed/po obiekcie i przycina zbyt długie pola.
 `response_format` nie jest wysyłany, bo nie każdy serwer go obsługuje.
 
 ## Co model dostaje
+
+Polecenie i etykiety są w języku aplikacji, więc model odpowiada po polsku albo po angielsku.
 
 `buildReflectionPrompt()` składa: cel i „po co”, horyzont i termin, liczbę dni, postęp
 vs upływ czasu, kamienie milowe (ukończone / otwarte z terminami, najbliższy),
@@ -103,5 +105,5 @@ Wynik ma `model: "lokalnie"` i trafia do tych samych miejsc (poranne powiadomien
 
 ## Błędy
 
-Komunikaty są po polsku, nie blokują zapisu dnia, a podsumowanie powstaje wtedy lokalnie: brak połączenia (sprawdź Tailscale),
+Komunikaty są w języku aplikacji, nie blokują zapisu dnia, a podsumowanie powstaje wtedy lokalnie: brak połączenia (sprawdź Tailscale),
 kod HTTP z treścią błędu, przekroczenie 2 minut, odpowiedź bez JSON-a / bez wymaganych pól.

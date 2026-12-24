@@ -18,17 +18,44 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+/** Etykiety z buildReflectionPrompt() w src/lib/ai.ts i odpowiedzi w tym samym języku. */
+const LANGUAGES = [
+  {
+    goal: "CEL",
+    milestone: "NAJBLIŻSZY KAMIEŃ MILOWY",
+    did: "- Co zrobiłem",
+    answer: "- Czy dzień przybliżył do celu",
+    someMilestone: "najbliższy kamień milowy",
+    reply: (goal, milestone, did, answer) => ({
+      summary: `Dzień oceniony jako „${answer}”. ${did ? `Zrobiłeś: ${did}.` : "Nie zapisałeś, co zrobiłeś."} To atrapa gatewaya — prawdziwy model napisze tu konkretne podsumowanie celu „${goal}”.`,
+      nextStep: `Zarezerwuj 45 minut na: ${milestone}.`,
+      motivation: "Jeden konkretny krok dziennie i cel sam się przybliża.",
+    }),
+  },
+  {
+    goal: "GOAL",
+    milestone: "NEXT MILESTONE",
+    did: "- What I did",
+    answer: "- Did the day bring me closer to the goal",
+    someMilestone: "the next milestone",
+    reply: (goal, milestone, did, answer) => ({
+      summary: `You rated the day “${answer}”. ${did ? `You did: ${did}.` : "You did not write down what you did."} This is a stand-in for the gateway. A real model will write a summary of “${goal}” here.`,
+      nextStep: `Set aside 45 minutes for: ${milestone}.`,
+      motivation: "One concrete step a day brings the goal closer.",
+    }),
+  },
+];
+
 function reply(prompt) {
-  const pick = (label) => prompt.match(new RegExp(`${label}: (.*)`))?.[1]?.trim() ?? "";
-  const goal = pick("CEL");
-  const milestone = pick("NAJBLIŻSZY KAMIEŃ MILOWY") || "najbliższy kamień milowy";
-  const did = pick("- Co zrobiłem");
-  const answer = pick("- Czy dzień przybliżył do celu");
-  return {
-    summary: `Dzień oceniony jako „${answer}”. ${did && !did.startsWith("(") ? `Zrobiłeś: ${did}.` : "Nie zapisałeś, co zrobiłeś."} To atrapa gatewaya — prawdziwy model napisze tu konkretne podsumowanie celu „${goal}”.`,
-    nextStep: `Zarezerwuj 45 minut na: ${milestone}.`,
-    motivation: "Jeden konkretny krok dziennie i cel sam się przybliża.",
-  };
+  const pick = (label) => prompt.match(new RegExp(`^${label}: (.*)`, "m"))?.[1]?.trim() ?? "";
+  const words = LANGUAGES.find((l) => pick(l.goal)) ?? LANGUAGES[0];
+  const did = pick(words.did);
+  return words.reply(
+    pick(words.goal),
+    pick(words.milestone) || words.someMilestone,
+    did.startsWith("(") ? "" : did,
+    pick(words.answer),
+  );
 }
 
 createServer((req, res) => {

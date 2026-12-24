@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 
+import { useLanguage } from "@/lib/i18n/useLanguage";
 import type { Goal } from "@/types/goals";
-import { HORIZON_SHORT } from "@/types/goals";
 
 export function HorizonRow({ goal }: { goal: Goal }) {
+  const { t } = useLanguage();
   return (
     <Link
       to="/cele/$id"
@@ -11,7 +12,7 @@ export function HorizonRow({ goal }: { goal: Goal }) {
       className="press glass-row flex items-center gap-4 rounded-2xl px-4 py-3.5"
     >
       <span className="font-display w-9 shrink-0 text-lg font-medium text-foreground/70">
-        {HORIZON_SHORT[goal.horizon]}
+        {t(`horizon.short.${goal.horizon}`)}
       </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-foreground">{goal.title}</p>
