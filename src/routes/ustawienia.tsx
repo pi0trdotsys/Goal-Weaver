@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AlarmClock, Bell, Check, LayoutPanelTop, Moon, Server, Sun } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { AppUpdateCard } from "@/components/app-update";
 import { AppShell } from "@/components/AppShell";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { CardLabel, GlassCard } from "@/components/GlassCard";
@@ -414,9 +415,7 @@ function SettingsPage() {
         </div>
       </GlassCard>
 
-      <p className="px-2 text-center text-[11px] leading-relaxed text-foreground/30">
-        Kierunek · wersja 1.0
-      </p>
+      <AppUpdateCard polish />
     </AppShell>
   );
 }

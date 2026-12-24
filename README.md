@@ -49,7 +49,8 @@
 - **Without AI**: a local rule-based summary (pace vs. time, streak, nearest milestone).
 - **Notifications**: exact times (`USE_EXACT_ALARM`), 14 days ahead, restored after a reboot.
 - **4×1 widget**: native `AppWidgetProvider` that counts days and rotates texts without opening the app.
-- **Privacy**: localStorage in the WebView plus Android backup; only the goal context is sent to the model.
+- **Updates**: the app finds a new version in this repository's releases on GitHub, lists everything that changed and installs it once you confirm.
+- **Privacy**: localStorage in the WebView plus Android backup; only the goal context is sent to the model. Besides that the app downloads its fonts from Google Fonts and new versions from GitHub.
 
 ## Tech stack
 
