@@ -60,7 +60,7 @@ When a ready `.apk` file appears on the [release page](https://github.com/pi0trd
 
 ### Update
 
-The app takes new versions from this repository's [releases](https://github.com/pi0trdotsys/Goal-Weaver/releases). It looks for them when you open it, at most every 6 hours, and offers a new one on the Today screen. Before installing, it checks that the file is exactly the one published here, is newer and is signed with the same key. Your goals and entries stay. You can also check by hand and read the history of changes under **Aktualizacje** at the end of Settings.
+The app takes new versions from this repository's [releases](https://github.com/pi0trdotsys/Goal-Weaver/releases). It looks for them when you open it, at most every 6 hours, and offers a new one on the Today screen. About once a day it also checks in the background, even if you never open it, and sends one notification per version, with the list of changes and an **Update** button. A switch in the **Updates** section turns the notifications off. Before installing, it checks that the file is exactly the one published here, is newer and is signed with the same key. Your goals and entries stay. You can also check by hand and read the history of changes under **Aktualizacje** at the end of Settings.
 
 ### Build from source
 

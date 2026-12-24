@@ -60,7 +60,7 @@ Gdy na [stronie wydań](https://github.com/pi0trdotsys/Goal-Weaver/releases) poj
 
 ### Aktualizacja
 
-Aplikacja bierze nowe wersje z [wydań](https://github.com/pi0trdotsys/Goal-Weaver/releases) tego repozytorium. Sprawdza je po otwarciu, najwyżej co 6 godzin, i proponuje nową na ekranie „Dziś”. Przed instalacją upewnia się, że plik jest dokładnie tym, który tu opublikowano, jest nowszy i ma podpis tym samym kluczem. Twoje cele i wpisy zostają. Możesz też sprawdzić ręcznie i przeczytać historię zmian w sekcji **Aktualizacje** na końcu Ustawień.
+Aplikacja bierze nowe wersje z [wydań](https://github.com/pi0trdotsys/Goal-Weaver/releases) tego repozytorium. Sprawdza je po otwarciu, najwyżej co 6 godzin, i proponuje nową na ekranie „Dziś”. Raz na dobę sprawdza też w tle, także gdy nikt jej nie otwiera, i wysyła jedno powiadomienie na wersję: z listą zmian i przyciskiem **Zaktualizuj**. Powiadomienia wyłączysz przełącznikiem w sekcji **Aktualizacje**. Przed instalacją upewnia się, że plik jest dokładnie tym, który tu opublikowano, jest nowszy i ma podpis tym samym kluczem. Twoje cele i wpisy zostają. Możesz też sprawdzić ręcznie i przeczytać historię zmian w sekcji **Aktualizacje** na końcu Ustawień.
 
 ### Budowanie ze źródeł
 
